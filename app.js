@@ -93,10 +93,10 @@ const BELT=`<svg class="belt" viewBox="0 0 150 100" aria-hidden="true"><defs><ra
 $("#cats").innerHTML=CATS.map(c=>`<a class="cat" href="#parcalar" data-cat="${c}"><span class="cp">${CATIMG[c]?`<img src="img/${CATIMG[c]}.webp" alt="" width="136" height="84">`:BELT}</span><b>${c}</b><small>${SUB[c].slice(0,3).join(", ")}</small></a>`).join("");
 
 $("#brandNav").innerHTML=BR.map(b=>`<button class="bl" data-nb="${b}">${b}</button>`).join("");
-$("#megaIn").innerHTML=CATS.map(c=>`<div><h4><a href="#parcalar" data-cat="${c}">${c}</a></h4><ul>${SUB[c].map(x=>`<li><a href="#parcalar" data-cat="${c}" data-sub="${x}">${x}</a></li>`).join("")}</ul></div>`).join("");
+$("#megaIn").innerHTML=CATS.map(c=>`<div><h2><a href="#parcalar" data-cat="${c}">${c}</a></h2><ul>${SUB[c].map(x=>`<li><a href="#parcalar" data-cat="${c}" data-sub="${x}">${x}</a></li>`).join("")}</ul></div>`).join("");
 let wallB=car?car.brand:BR[0];
 const drawWall=()=>{const list=CARS[wallB];
- $("#btabs").innerHTML=BR.map(b=>`<button role="tab" aria-selected="${b==wallB}" class="${b==wallB?"on":""}" data-wb="${b}">${b}</button>`).join("");
+ $("#btabs").innerHTML=BR.map(b=>`<button aria-pressed="${b==wallB}" class="${b==wallB?"on":""}" data-wb="${b}">${b}</button>`).join("");
  $("#wName").textContent=wallB;$("#wCount").textContent=list.length+" model";
  $("#models").innerHTML=list.map((m,i)=>`<button class="mdl${car&&car.brand==wallB&&car.model==m[0]?" on":""}" style="--i:${i}" data-mb="${wallB}" data-mm="${esc(m[0])}">${carSVG(m[2],m[3])}<b>${esc(m[0])}</b><small>${m[1]}</small></button>`).join("");drawStage()};
 const drawStage=(mm)=>{const st=$("#stage");if(!st)return;const list=CARS[wallB];const pick=mm||(sB.value==wallB&&sM.value)||(car&&car.brand==wallB&&car.model)||list[0][0];const m=list.find(x=>x[0]==pick)||list[0];
@@ -115,16 +115,16 @@ const clearCar=()=>{setCar(null);setBrand("");store.set("bma-car",null)};
 go.onclick=()=>{if(go.disabled)return;setCar({brand:sB.value,model:sM.value,eng:sE.value});resetF();location.hash="parcalar"};
 $("#vinBtn").onclick=()=>{const v=$("#vinIn").value.trim();if(v.length!=17){toast("Şasi numarası 17 haneli olmalı. Ruhsatın E satırına bakın.");$("#vinIn").focus();return}setCar({brand:"Volkswagen",model:"Golf 7",eng:"1.6 TDI"});setBrand("Volkswagen");setModel("Golf 7");sE.value="1.6 TDI";step();resetF();toast("Örnek sorgu: Volkswagen Golf 7 1.6 TDI bulundu.");location.hash="parcalar"};
 $("#clr").onclick=()=>{clearCar();sB.focus()};
-$$(".tabs button").forEach(b=>b.onclick=()=>{$$(".tabs button").forEach(x=>{x.classList.toggle("on",x==b);x.setAttribute("aria-selected",x==b)});["arac","oem","vin"].forEach(k=>$("#p-"+k).hidden=k!=b.dataset.p)});
+$$(".tabs button").forEach(b=>b.onclick=()=>{$$(".tabs button").forEach(x=>{x.classList.toggle("on",x==b);x.setAttribute("aria-selected",x==b);x.tabIndex=x==b?0:-1});["arac","oem","vin"].forEach(k=>$("#p-"+k).hidden=k!=b.dataset.p)});
 $("#p-oem .go").classList.remove("demo");
 $("#p-oem .go").onclick=()=>{const v=$("#oemIn").value.trim();if(!v){toast("Bir OEM ya da parça numarası yazın.");$("#oemIn").focus();return}resetF();F.q=v;location.hash="parcalar";route()};
-$("#btabs").addEventListener("click",e=>{const b=e.target.closest("[data-wb]");if(!b)return;wallB=b.dataset.wb;drawWall()});
+$("#btabs").addEventListener("click",e=>{const b=e.target.closest("[data-wb]");if(!b)return;wallB=b.dataset.wb;drawWall();$(`[data-wb="${wallB}"]`).focus({preventScroll:true})});
 $("#models").addEventListener("mouseover",e=>{const b=e.target.closest("[data-mm]");if(b)drawStage(b.dataset.mm)});
 $("#models").addEventListener("mouseleave",()=>drawStage());
 $("#models").addEventListener("click",e=>{const b=e.target.closest("[data-mm]");if(!b)return;$$(".mdl").forEach(x=>x.classList.toggle("on",x==b));drawStage(b.dataset.mm);$$(".tabs button")[0].click();setBrand(b.dataset.mb);setModel(b.dataset.mm);$("#finder").scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>sE.focus({preventScroll:true}),450);toast(`${b.dataset.mb} ${b.dataset.mm} seçildi. Şimdi motoru seçin.`)});
 let grp="c";
 const drawHome=()=>{$("#prods").innerHTML=HOME[grp].map(id=>card(byId(id))).join("")};
-$("#ptabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;grp=b.dataset.g;$$("#ptabs button").forEach(x=>x.classList.toggle("on",x==b));drawHome()};
+$("#ptabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;grp=b.dataset.g;$$("#ptabs button").forEach(x=>{x.classList.toggle("on",x==b);x.setAttribute("aria-pressed",x==b)});drawHome()};
 
 /* ---------- listing ---------- */
 const filtered=()=>{let L=P.filter(p=>{
@@ -143,13 +143,13 @@ const viewList=()=>{
  :`<div class="carbar none"><div><b>Aracını seçmedin</b><span>Seçersen sadece aracına uyan parçalar listelenir.</span></div><div class="sp"><a class="btn" href="#ana-sayfa" data-goto="finder">${I("car")}Araç seç</a></div></div>`}
  <div class="lay">
   <aside class="flt" id="flt" aria-label="Filtreler">
-   <div class="fh"><h3>Filtreler</h3><button class="rm" id="fClose" aria-label="Kapat">${I("x")}</button></div>
+   <div class="fh"><h2>Filtreler</h2><button class="rm" id="fClose" aria-label="Kapat">${I("x")}</button></div>
    ${car?`<div class="fg2"><label class="tgl">Sadece aracıma uyanlar<input type="checkbox" id="fFit" ${F.fit?"checked":""}></label></div>`:""}
    <div class="fg2"><label class="tgl">Sadece stoktakiler<input type="checkbox" id="fStock" ${F.stock?"checked":""}></label><label class="tgl">Sadece indirimdekiler<input type="checkbox" id="fDeal" ${F.deal?"checked":""}></label></div>
-   <div class="fg2"><h4>Kategori</h4>${CATS.map(c=>chk("cats",c,"c")).join("")}</div>
-   <div class="fg2"><h4>Parça tipi</h4>${["Orijinal","Muadil"].map(c=>chk("types",c,"t")).join("")}</div>
-   <div class="fg2"><h4>Fiyat aralığı (₺)</h4><div class="prg"><input inputmode="numeric" id="fMin" placeholder="En az" value="${esc(F.min)}" aria-label="En az fiyat"><span>–</span><input inputmode="numeric" id="fMax" placeholder="En çok" value="${esc(F.max)}" aria-label="En çok fiyat"></div></div>
-   <div class="fg2"><h4>Üretici</h4>${mks.map(c=>chk("mks",c,"mk")).join("")}</div>
+   <div class="fg2"><h2>Kategori</h2>${CATS.map(c=>chk("cats",c,"c")).join("")}</div>
+   <div class="fg2"><h2>Parça tipi</h2>${["Orijinal","Muadil"].map(c=>chk("types",c,"t")).join("")}</div>
+   <div class="fg2"><h2>Fiyat aralığı (₺)</h2><div class="prg"><input inputmode="numeric" id="fMin" placeholder="En az" value="${esc(F.min)}" aria-label="En az fiyat"><span>–</span><input inputmode="numeric" id="fMax" placeholder="En çok" value="${esc(F.max)}" aria-label="En çok fiyat"></div></div>
+   <div class="fg2"><h2>Üretici</h2>${mks.map(c=>chk("mks",c,"mk")).join("")}</div>
    <div class="fapply"><button class="btn" id="fApply" style="width:100%;height:48px">Sonuçları göster</button></div>
   </aside>
   <section><div class="tool"><button class="ghost fbtn" id="fOpen">${I("filter")}Filtrele</button><span class="cnt2" id="rc"></span>
@@ -160,10 +160,10 @@ const drawRes=()=>{const L=filtered();$("#rc").innerHTML=`<b>${L.length}</b> ür
  const ch=[];if(F.q)ch.push(["q","",`Arama: ${F.q}`]);["cats","types","mks"].forEach(g=>F[g].forEach(v=>ch.push([g,v,v])));if(F.min!=="")ch.push(["min","",`En az ₺${F.min}`]);if(F.max!=="")ch.push(["max","",`En çok ₺${F.max}`]);if(F.stock)ch.push(["stock","","Stoktakiler"]);if(F.deal)ch.push(["deal","","İndirimdekiler"]);if(F.sub)ch.push(["sub","",F.sub]);
  $("#chips").innerHTML=ch.map(c=>`<button data-rc="${c[0]}" data-rv="${esc(c[1])}">${esc(c[2])}${I("x")}</button>`).join("")+(ch.length>1?`<button class="lnk" data-rc="all" style="border:0;background:none">Tümünü temizle</button>`:"");
  const noSub=F.sub&&!P.some(p=>p.sub.includes(F.sub));
- $("#res").innerHTML=L.length?L.map(card).join(""):noSub?`<div class="empty" style="grid-column:1/-1">${I("search","big")}<h3>Bu bölümde henüz ürün yok</h3><p>Sunum sürümünde ${esc(F.sub)} için örnek ürün eklenmedi.</p><button class="btn" data-rc="sub">Bütün kategoriyi göster</button></div>`:`<div class="empty" style="grid-column:1/-1">${I("search","big")}<h3>Bu filtrelerle parça bulunamadı</h3><p>${car&&F.fit?`${esc(car.brand+" "+car.model)} için bu kriterlere uyan parça yok. Filtreleri gevşetin ya da "Sadece aracıma uyanlar" seçeneğini kapatın.`:"Filtreleri azaltmayı ya da farklı bir arama yapmayı deneyin."}</p><button class="btn" data-rc="all">Filtreleri temizle</button></div>`};
+ $("#res").innerHTML=L.length?L.map(card).join(""):noSub?`<div class="empty" style="grid-column:1/-1">${I("search","big")}<h2>Bu bölümde henüz ürün yok</h2><p>Sunum sürümünde ${esc(F.sub)} için örnek ürün eklenmedi.</p><button class="btn" data-rc="sub">Bütün kategoriyi göster</button></div>`:`<div class="empty" style="grid-column:1/-1">${I("search","big")}<h2>Bu filtrelerle parça bulunamadı</h2><p>${car&&F.fit?`${esc(car.brand+" "+car.model)} için bu kriterlere uyan parça yok. Filtreleri gevşetin ya da "Sadece aracıma uyanlar" seçeneğini kapatın.`:"Filtreleri azaltmayı ya da farklı bir arama yapmayı deneyin."}</p><button class="btn" data-rc="all">Filtreleri temizle</button></div>`};
 const bindList=()=>{$("#fSort").value=F.sort;drawRes();
  const fl=$("#flt"),ov=$("#ov");const open=v=>{fl.classList.toggle("open",v);ov.classList.toggle("on",v)};
- $("#fOpen").onclick=()=>open(true);$("#fClose").onclick=()=>open(false);$("#fApply").onclick=()=>open(false);ov.onclick=()=>open(false);
+ const shut=()=>{open(false);$("#fOpen").focus()};$("#fOpen").onclick=()=>{open(true);$("#fClose").focus()};$("#fClose").onclick=shut;$("#fApply").onclick=shut;ov.onclick=()=>open(false);
  fl.addEventListener("change",e=>{const x=e.target;if(x.dataset.fg){x.checked?F[x.dataset.fg].add(x.value):F[x.dataset.fg].delete(x.value);if(x.dataset.fg=="cats"&&F.sub){F.sub="";render();return}}else if(x.id=="fFit")F.fit=x.checked;else if(x.id=="fStock")F.stock=x.checked;else if(x.id=="fDeal")F.deal=x.checked;drawRes()});
  const num=v=>v.replace(/[^\d]/g,"");["fMin","fMax"].forEach(id=>$("#"+id).addEventListener("input",e=>{e.target.value=num(e.target.value);F[id=="fMin"?"min":"max"]=e.target.value;drawRes()}));
  $("#fSort").onchange=e=>{F.sort=e.target.value;drawRes()};
@@ -190,7 +190,7 @@ const viewProduct=p=>{const st=stockTxt(p.s),f=fits(p);qty=1;ptab="fit";
     <button class="favb${fav.has(p.id)?" on":""}" data-f="${p.id}" aria-label="Favorilere ekle" aria-pressed="${fav.has(p.id)}">${I("heart")}</button></div>
    <div class="perks"><div>${I("truck")}<span><b>Saat 14:00'e kadar verilen siparişler</b> aynı gün kargoda</span></div><div>${I("return")}<span><b>14 gün içinde iade</b>, takılmamış ve kutusu açılmamış parçada</span></div><div>${I("shield")}<span><b>Faturalı ve garantili</b> ürün</span></div></div>
   </div></div>
- <div class="dt"><div class="dtabs" role="tablist"><button class="on" data-pt="fit">Uyumlu araçlar</button><button data-pt="eq">Muadil kodlar</button><button data-pt="sp">Teknik özellikler</button></div><div class="dpane" id="dp"></div></div>
+ <div class="dt"><div class="dtabs" role="tablist" aria-label="Ürün bilgileri"><button class="on" role="tab" id="dt-fit" aria-controls="dp" aria-selected="true" data-pt="fit">Uyumlu araçlar</button><button role="tab" id="dt-eq" aria-controls="dp" aria-selected="false" tabindex="-1" data-pt="eq">Muadil kodlar</button><button role="tab" id="dt-sp" aria-controls="dp" aria-selected="false" tabindex="-1" data-pt="sp">Teknik özellikler</button></div><div class="dpane" id="dp" role="tabpanel" aria-labelledby="dt-fit"></div></div>
  ${sim.length?`<div class="sh" style="margin-top:clamp(32px,4vw,48px)"><div><h2>Aynı kategoride</h2></div><a class="ghost" href="#parcalar" data-cat="${esc(p.c)}">Tümünü gör${I("right")}</a></div><div class="grid">${sim.map(card).join("")}</div>`:""}</div>`};
 const drawDP=p=>{let h;
  if(ptab=="fit"){h=p.all?`<p style="margin:0">Bu ürün çoğu binek araçla uyumludur. Emin olmak için ürün özelliklerini aracınızın kullanım kılavuzuyla karşılaştırın ya da bize danışın.</p>`
@@ -199,7 +199,7 @@ const drawDP=p=>{let h;
  else h=`<div class="scroll"><table class="tbl"><tbody><tr><td>Üretici</td><td>${esc(p.mk)}</td></tr><tr><td>Parça tipi</td><td>${p.t}</td></tr><tr><td>Kategori</td><td>${esc(p.c)}</td></tr>${p.sp.map(s=>`<tr><td>${esc(s[0])}</td><td>${esc(s[1])}</td></tr>`).join("")}</tbody></table></div>`;
  $("#dp").innerHTML=h};
 const bindProduct=p=>{drawDP(p);
- $(".dtabs").onclick=e=>{const b=e.target.closest("[data-pt]");if(!b)return;ptab=b.dataset.pt;$$(".dtabs button").forEach(x=>x.classList.toggle("on",x==b));drawDP(p)};
+ $(".dtabs").onclick=e=>{const b=e.target.closest("[data-pt]");if(!b)return;ptab=b.dataset.pt;$$(".dtabs button").forEach(x=>{x.classList.toggle("on",x==b);x.setAttribute("aria-selected",x==b);x.tabIndex=x==b?0:-1});$("#dp").setAttribute("aria-labelledby",b.id);drawDP(p)};
  const max=Math.max(1,Math.min(p.s,99)),q=$("#qv");const setQ=v=>{qty=Math.max(1,Math.min(max,v||1));q.value=qty;$("#qm").disabled=qty<=1;$("#qp").disabled=qty>=max};
  $("#qm").onclick=()=>setQ(qty-1);$("#qp").onclick=()=>setQ(qty+1);q.onchange=()=>setQ(parseInt(q.value,10));
  $("#buy").onclick=()=>{if(p.s==0||!addCart(p.id,qty))return;const b=$("#buy");b.classList.add("done");b.innerHTML=I("check")+"Sepete eklendi";setTimeout(()=>{b.classList.remove("done");b.innerHTML=I("cart")+"Sepete ekle"},1500)}};
@@ -208,17 +208,17 @@ const bindProduct=p=>{drawDP(p);
 const SHIP=89.9,FREE=1500;
 const coupon={code:""};
 const viewCart=()=>{
- if(!cart.length)return `<div class="wrap pg">${crumb([["Sepetim"]])}<div class="empty">${I("cart","big")}<h3>Sepetin boş</h3><p>Aracını seç, uyumlu parçaları bul ve sepete ekle.</p><a class="btn" href="#parcalar">Parçalara göz at</a></div></div>`;
+ if(!cart.length)return `<div class="wrap pg">${crumb([["Sepetim"]])}<div class="empty">${I("cart","big")}<h2>Sepetin boş</h2><p>Aracını seç, uyumlu parçaları bul ve sepete ekle.</p><a class="btn" href="#parcalar">Parçalara göz at</a></div></div>`;
  return `<div class="wrap pg">${crumb([["Sepetim"]])}<div class="ptitle"><div><h1>Sepetim</h1><p id="cSub"></p></div></div>
  <div class="cart"><div class="clist" id="clist"></div><aside class="sumc" id="sum"></aside></div></div>`};
 const drawCart=()=>{if(!cart.length){render();return}
- $("#clist").innerHTML=cart.map(x=>{const p=byId(x.id);return `<div class="ci"><a class="th" href="#urun-${p.id}"><img src="img/${p.img}.webp" alt=""></a><div><h3><a href="#urun-${p.id}">${esc(p.n)}</a></h3><span class="oem">OEM ${esc(p.oem)}</span>${car?`<div style="margin-top:6px">${fitLine(p)}</div>`:""}</div>
+ $("#clist").innerHTML=cart.map(x=>{const p=byId(x.id);return `<div class="ci"><a class="th" href="#urun-${p.id}"><img src="img/${p.img}.webp" alt=""></a><div><h2><a href="#urun-${p.id}">${esc(p.n)}</a></h2><span class="oem">OEM ${esc(p.oem)}</span>${car?`<div style="margin-top:6px">${fitLine(p)}</div>`:""}</div>
  <div class="qty s"><button data-cq="${p.id}" data-d="-1" aria-label="Azalt" ${x.q<=1?"disabled":""}>−</button><input value="${x.q}" readonly aria-label="Adet"><button data-cq="${p.id}" data-d="1" aria-label="Artır" ${x.q>=p.s?"disabled":""}>+</button></div>
  <span class="lt">${tl(p.p*x.q)}</span><button class="rm" data-cr="${p.id}" aria-label="Sepetten çıkar">${I("trash")}</button></div>`}).join("");
  const n=cart.reduce((a,x)=>a+x.q,0),sub=cart.reduce((a,x)=>a+byId(x.id).p*x.q,0),save=cart.reduce((a,x)=>{const p=byId(x.id);return a+(p.o?(p.o-p.p)*x.q:0)},0);
  const disc=coupon.code=="BOGAZICI10"?Math.round(sub*.1*100)/100:0,ship=sub-disc>=FREE?0:SHIP,tot=sub-disc+ship,left=Math.max(0,FREE-(sub-disc));
  $("#cSub").textContent=`${n} ürün`;
- $("#sum").innerHTML=`<h3>Sipariş özeti</h3><div class="srow"><span>Ara toplam</span><span>${tl(sub)}</span></div>${save?`<div class="srow" style="color:var(--ok)"><span>İndirim kazancın</span><span>${tl(save)}</span></div>`:""}${disc?`<div class="srow" style="color:var(--ok)"><span>Kupon (BOGAZICI10)</span><span>−${tl(disc)}</span></div>`:""}<div class="srow"><span>Kargo</span><span>${ship?tl(ship):"Ücretsiz"}</span></div>
+ $("#sum").innerHTML=`<h2>Sipariş özeti</h2><div class="srow"><span>Ara toplam</span><span>${tl(sub)}</span></div>${save?`<div class="srow" style="color:var(--ok)"><span>İndirim kazancın</span><span>${tl(save)}</span></div>`:""}${disc?`<div class="srow" style="color:var(--ok)"><span>Kupon (BOGAZICI10)</span><span>−${tl(disc)}</span></div>`:""}<div class="srow"><span>Kargo</span><span>${ship?tl(ship):"Ücretsiz"}</span></div>
  <div class="ship">${left?`Ücretsiz kargo için <b>${tl(left)}</b> daha ekle.`:"Ücretsiz kargo kazandın."}<div class="bar"><i style="width:${Math.min(100,(sub-disc)/FREE*100)}%"></i></div></div>
  <form class="cpn" id="cpn"><input id="cpI" placeholder="Kupon kodu" aria-label="Kupon kodu" value="${esc(coupon.code)}"><button class="ghost">Uygula</button></form>
  <div class="srow t"><span>Toplam</span><span>${tl(tot)}</span></div><p class="kdv">KDV dahil</p>
@@ -233,18 +233,18 @@ const bindCart=()=>{if(!cart.length)return;drawCart();
 
 /* ---------- favourites ---------- */
 const viewFav=()=>`<div class="wrap pg">${crumb([["Favorilerim"]])}<div class="ptitle"><div><h1>Favorilerim</h1><p>${fav.size?fav.size+" ürün":"Beğendiğin parçaları burada sakla."}</p></div></div>
- ${fav.size?`<div class="grid">${[...fav].map(id=>card(byId(id))).join("")}</div>`:`<div class="empty">${I("heart","big")}<h3>Henüz favori parçan yok</h3><p>Ürün kartlarındaki kalbe dokunarak parçaları buraya ekleyebilirsin.</p><a class="btn" href="#parcalar">Parçalara göz at</a></div>`}</div>`;
+ ${fav.size?`<div class="grid">${[...fav].map(id=>card(byId(id))).join("")}</div>`:`<div class="empty">${I("heart","big")}<h2>Henüz favori parçan yok</h2><p>Ürün kartlarındaki kalbe dokunarak parçaları buraya ekleyebilirsin.</p><a class="btn" href="#parcalar">Parçalara göz at</a></div>`}</div>`;
 
 /* ---------- auth ---------- */
 let amode="in",aType="b";
-const fld=(id,l,type="text",ph="",er="Bu alanı doldurun.",ex="")=>`<label class="fld" id="w-${id}"><span>${l}</span><input id="${id}" type="${type}" placeholder="${ph}" ${ex}><em class="er">${er}</em></label>`;
+const fld=(id,l,type="text",ph="",er="Bu alanı doldurun.",ex="")=>`<label class="fld" id="w-${id}"><span>${l}</span><input id="${id}" aria-describedby="e-${id}" type="${type}" placeholder="${ph}" ${ex}><em class="er" id="e-${id}">${er}</em></label>`;
 const viewAuth=()=>`<div class="wrap pg">${crumb([["Giriş yap / Üye ol"]])}<div class="authw">
  <div class="side"><h2>Aracını kaydet, parçayı tek tıkla bul.</h2><p>Üyelikle garajındaki araçlar, siparişlerin ve favorilerin hep elinin altında.</p>
  <ul><li>${I("check")}Garajına birden fazla araç ekle</li><li>${I("check")}Sipariş ve kargo takibi</li><li>${I("check")}Bayilere özel toptan fiyat</li></ul>${carSVG("hatch","blue").replace('class="drw"','class="drw carart"')}</div>
  <div class="form" id="authF"></div></div></div>`;
 const drawAuth=()=>{const f=$("#authF");
- f.innerHTML=`<div class="seg" role="tablist"><button class="${amode=="in"?"on":""}" data-am="in">Giriş yap</button><button class="${amode=="up"?"on":""}" data-am="up">Üye ol</button></div>
- <div class="seg" style="margin-top:-8px"><button class="${aType=="b"?"on":""}" data-at="b">Bireysel</button><button class="${aType=="d"?"on":""}" data-at="d">Bayi / servis</button></div>
+ f.innerHTML=`<div class="seg" role="group" aria-label="İşlem"><button class="${amode=="in"?"on":""}" aria-pressed="${amode=="in"}" data-am="in">Giriş yap</button><button class="${amode=="up"?"on":""}" aria-pressed="${amode=="up"}" data-am="up">Üye ol</button></div>
+ <div class="seg" role="group" aria-label="Hesap türü" style="margin-top:-8px"><button class="${aType=="b"?"on":""}" aria-pressed="${aType=="b"}" data-at="b">Bireysel</button><button class="${aType=="d"?"on":""}" aria-pressed="${aType=="d"}" data-at="d">Bayi / servis</button></div>
  <form id="aform" novalidate><h1>${amode=="in"?"Tekrar hoş geldin":"Hesap oluştur"}</h1><p class="lead2">${aType=="d"?"Bayi hesabınla toptan fiyatları görürsün.":"Siparişlerini ve araçlarını tek yerden yönet."}</p>
  ${amode=="up"?`<div class="r2">${fld("ad","Ad")}${fld("soyad","Soyad")}</div>`:""}
  ${aType=="d"&&amode=="in"?fld("bkod","Bayi kodu","text","Örn. BM-1042","Bayi kodunuzu yazın."):""}
@@ -256,27 +256,27 @@ const drawAuth=()=>{const f=$("#authF");
  :`<label class="cb" id="w-kvkk"><input type="checkbox" id="kvkk"><span><a href="#" class="demo">Üyelik sözleşmesini</a> ve <a href="#" class="demo">KVKK aydınlatma metnini</a> okudum, kabul ediyorum.</span></label>`}
  <button class="btn full">${amode=="in"?"Giriş yap":"Üye ol"}</button>
  ${aType=="d"&&amode=="up"?`<p class="small">Toptan fiyat için <a href="#bayi-basvuru" style="color:var(--line);font-weight:600">bayi başvuru formunu</a> doldurman yeterli.</p>`:`<p class="small">Bu bir sunum örneğidir, bilgiler kaydedilmez.</p>`}</form>`;
- f.querySelectorAll("[data-am]").forEach(b=>b.onclick=()=>{amode=b.dataset.am;drawAuth()});
- f.querySelectorAll("[data-at]").forEach(b=>b.onclick=()=>{aType=b.dataset.at;drawAuth()});
+ f.querySelectorAll("[data-am]").forEach(b=>b.onclick=()=>{amode=b.dataset.am;drawAuth();$(`[data-am="${amode}"]`).focus()});
+ f.querySelectorAll("[data-at]").forEach(b=>b.onclick=()=>{aType=b.dataset.at;drawAuth();$(`[data-at="${aType}"]`).focus()});
  $("#aform").onsubmit=e=>{e.preventDefault();if(!validate($("#aform")))return;
   f.innerHTML=`<div class="okbox"><div class="ok">${I("check")}</div><h2>${amode=="in"?"Giriş başarılı (örnek)":"Hesabın oluşturuldu (örnek)"}</h2><p>Sunum sürümünde gerçek hesap açılmaz. Sistem kurulunca bu ekran hesabına yönlendirecek.</p><a class="btn" href="#ana-sayfa">Ana sayfaya dön</a></div>`}};
 const RULES={mail:v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v),pw:v=>v.length>=8,tel:v=>v.replace(/\D/g,"").replace(/^0/,"").length==10,vno:v=>/^\d{10,11}$/.test(v.replace(/\D/g,""))};
 const validate=form=>{let ok=true,first=null;
- form.querySelectorAll(".fld").forEach(w=>{const i=w.querySelector("input,select,textarea");if(!i||w.dataset.opt)return;const v=i.value.trim();const r=RULES[i.id];const good=r?r(v):v!=="";w.classList.toggle("bad",!good);if(!good){ok=false;first=first||i}});
+ form.querySelectorAll(".fld").forEach(w=>{const i=w.querySelector("input,select,textarea");if(!i||w.dataset.opt)return;const v=i.value.trim();const r=RULES[i.id];const good=r?r(v):v!=="";w.classList.toggle("bad",!good);i.setAttribute("aria-invalid",!good);if(!good){ok=false;first=first||i}});
  const k=form.querySelector("#kvkk");if(k){const w=k.closest(".cb");w.classList.toggle("bad",!k.checked);if(!k.checked){ok=false;first=first||k}}
  if(!ok){first.focus();toast("Eksik ya da hatalı alanları düzeltin.")}return ok};
-document.addEventListener("input",e=>{const w=e.target.closest(".fld.bad");if(w)w.classList.remove("bad");const c=e.target.closest(".cb.bad");if(c&&e.target.checked)c.classList.remove("bad")});
+document.addEventListener("input",e=>{const w=e.target.closest(".fld.bad");if(w){w.classList.remove("bad");e.target.removeAttribute("aria-invalid")}const c=e.target.closest(".cb.bad");if(c&&e.target.checked)c.classList.remove("bad")});
 
 /* ---------- dealer application ---------- */
-const sel=(id,l,o,er="Bir seçim yapın.")=>`<label class="fld" id="w-${id}"><span>${l}</span><select id="${id}" class="sel" style="height:48px"><option value="">Seçin</option>${o.map(x=>`<option>${x}</option>`).join("")}</select><em class="er">${er}</em></label>`;
+const sel=(id,l,o,er="Bir seçim yapın.")=>`<label class="fld" id="w-${id}"><span>${l}</span><select id="${id}" aria-describedby="e-${id}" class="sel" style="height:48px"><option value="">Seçin</option>${o.map(x=>`<option>${x}</option>`).join("")}</select><em class="er" id="e-${id}">${er}</em></label>`;
 const viewDealer=()=>`<div class="wrap pg">${crumb([["Bayi başvurusu"]])}<div class="ptitle" style="max-width:860px;margin-inline:auto"><div><h1>Bayi başvurusu</h1><p>Servis, yedek parça satıcısı ya da filo işletmesiysen toptan fiyatlardan yararlan. Başvurun 1 iş günü içinde değerlendirilir.</p></div></div>
  <div class="bform"><form class="form" id="bf" novalidate>
- <h3>Firma bilgileri</h3><div class="r2">${fld("unvan","Firma unvanı","text","","Firma unvanını yazın.")}${sel("tur","Faaliyet türü",["Oto servis","Yedek parça satıcısı","Filo / kiralama","Diğer"])}</div>
+ <h2>Firma bilgileri</h2><div class="r2">${fld("unvan","Firma unvanı","text","","Firma unvanını yazın.")}${sel("tur","Faaliyet türü",["Oto servis","Yedek parça satıcısı","Filo / kiralama","Diğer"])}</div>
  <div class="r2">${fld("vd","Vergi dairesi","text","","Vergi dairesini yazın.")}${fld("vno","Vergi / TC kimlik no","text","10 ya da 11 hane","10 ya da 11 haneli numara yazın.",'inputmode="numeric" maxlength="11"')}</div>
  <div class="r2">${sel("il","İl",["İstanbul","Ankara","İzmir","Bursa","Kocaeli","Antalya","Diğer"])}${fld("ilce","İlçe","text","","İlçeyi yazın.")}</div>
- <hr><h3>Yetkili kişi</h3><div class="r2">${fld("yad","Ad soyad","text","","Ad soyad yazın.")}${fld("tel","Cep telefonu","tel","05xx xxx xx xx","10 haneli telefon numarası yazın.",'inputmode="tel"')}</div>
+ <hr><h2>Yetkili kişi</h2><div class="r2">${fld("yad","Ad soyad","text","","Ad soyad yazın.")}${fld("tel","Cep telefonu","tel","05xx xxx xx xx","10 haneli telefon numarası yazın.",'inputmode="tel"')}</div>
  ${fld("mail","E-posta","email","ornek@firma.com","Geçerli bir e-posta yazın.")}
- <hr><h3>Alım bilgileri</h3><div class="r2">${sel("hacim","Aylık tahmini alım",["10.000 ₺ altı","10.000 – 50.000 ₺","50.000 – 150.000 ₺","150.000 ₺ üzeri"])}<label class="fld" data-opt="1"><span>Çalıştığınız markalar (isteğe bağlı)</span><input placeholder="Örn. Opel, Peugeot, Citroën"></label></div>
+ <hr><h2>Alım bilgileri</h2><div class="r2">${sel("hacim","Aylık tahmini alım",["10.000 ₺ altı","10.000 – 50.000 ₺","50.000 – 150.000 ₺","150.000 ₺ üzeri"])}<label class="fld" data-opt="1"><span>Çalıştığınız markalar (isteğe bağlı)</span><input placeholder="Örn. Opel, Peugeot, Citroën"></label></div>
  <label class="fld" data-opt="1"><span>Not (isteğe bağlı)</span><textarea placeholder="Eklemek istedikleriniz"></textarea></label>
  <label class="cb"><input type="checkbox" id="kvkk"><span><a href="#" class="demo">KVKK aydınlatma metnini</a> okudum, bilgilerimin başvuru için işlenmesini kabul ediyorum.</span></label>
  <button class="btn full">Başvuruyu gönder</button><p class="small">Bu bir sunum örneğidir, form bilgileri hiçbir yere gönderilmez.</p></form></div></div>`;
@@ -315,7 +315,10 @@ document.addEventListener("click",e=>{
  const a=e.target.closest("[data-a]");if(a){if(a.disabled||!addCart(a.dataset.a))return;a.classList.add("done");a.innerHTML=I("check")+"Eklendi";setTimeout(()=>{a.classList.remove("done");a.innerHTML=I("cart")+"Sepete ekle"},1300);return}
  const f=e.target.closest("[data-f]");if(f){const id=f.dataset.f;const on=!fav.has(id);on?fav.add(id):fav.delete(id);saveFav();$$(`[data-f="${id}"]`).forEach(x=>{x.classList.toggle("on",on);x.setAttribute("aria-pressed",on)});toast(on?"Favorilere eklendi":"Favorilerden çıkarıldı");if(location.hash=="#favoriler")render();return}
  const d=e.target.closest(".demo");if(d){e.preventDefault();toast("Bu bölüm sunum örneğidir, sonraki aşamada çalışacak.")}});
-document.addEventListener("keydown",e=>{if(e.key=="Escape"){tgl(false);const fl=$("#flt");if(fl&&fl.classList.contains("open")){fl.classList.remove("open");$("#ov").classList.remove("on")}}});
+$(".skip").onclick=e=>{e.preventDefault();$("#icerik").focus();$("#icerik").scrollIntoView()};
+/* sekmelerde sağ/sol ok tuşları */
+document.addEventListener("keydown",e=>{const tb=e.target.closest&&e.target.closest("[role=tab]");if(!tb||!["ArrowLeft","ArrowRight"].includes(e.key))return;const a=[...tb.parentElement.querySelectorAll("[role=tab]")],n=a[(a.indexOf(tb)+(e.key=="ArrowRight"?1:a.length-1))%a.length];e.preventDefault();n.click();n.focus()});
+document.addEventListener("keydown",e=>{if(e.key=="Escape"){if(!mega.hidden)mb.focus();tgl(false);const fl=$("#flt");if(fl&&fl.classList.contains("open")){fl.classList.remove("open");$("#ov").classList.remove("on")}}});
 
 /* ---------- boot ---------- */
 if(car){wallB=car.brand;setBrand(car.brand);setModel(car.model);sE.value=car.eng;step()}

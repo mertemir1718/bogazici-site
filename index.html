@@ -5,6 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Boğaziçi Yedek Parça</title>
 <meta name="description" content="Opel, Chevrolet, Volkswagen, Audi, Skoda, Seat, Peugeot ve Citroën için orijinal ve muadil yedek parça. Aracını seç, uyan parçayı bul.">
+<link rel="icon" href="img/simge.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/simge-180.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:site_name" content="Boğaziçi Yedek Parça">
+<meta property="og:title" content="Aracına uyan yedek parça, sekiz markada">
+<meta property="og:description" content="Opel, Chevrolet, Volkswagen, Audi, Skoda, Seat, Peugeot ve Citroën için orijinal ve muadil yedek parça. Aracını seç, uyan parçayı bul.">
+<meta property="og:url" content="https://bogazici-site.vercel.app/">
+<meta property="og:image" content="https://bogazici-site.vercel.app/img/paylasim.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Boğaziçi Yedek Parça, araba farı fotoğrafı üzerinde logo">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#10181F">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -42,10 +55,10 @@
 <symbol id="mark" viewBox="0 0 40 40"><path d="M20 2.5l15.2 8.75v17.5L20 37.5 4.8 28.75v-17.5z" fill="currentColor"/><circle cx="20" cy="20" r="10.2" fill="var(--paper,#EEF1EE)"/><path d="M16.2 13.6h4.6c2.3 0 3.6 1.1 3.6 2.9 0 1.2-.6 2-1.7 2.4 1.4.3 2.3 1.3 2.3 2.8 0 2-1.5 3.2-3.9 3.2h-4.9zm2.6 2.1v2.6h1.7c.9 0 1.4-.5 1.4-1.3s-.5-1.3-1.4-1.3zm0 4.5v2.8h2c1 0 1.6-.5 1.6-1.4s-.6-1.4-1.6-1.4z" fill="currentColor"/></symbol>
 </defs></svg>
 
-<a class="skip" href="#finder">Parça bulucuya geç</a>
+<a class="skip" href="#icerik">İçeriğe geç</a>
 <div class="tb"><div class="wrap">
   <span>Saat 14:00'e kadar verilen sipariş aynı gün kargoda</span>
-  <span class="r">0850 333 06 06</span>
+  <a class="r" href="tel:+908503330606">0850 333 06 06</a>
   <a href="#bayi-basvuru">Servisler için bayi başvurusu</a>
 </div></div>
 
@@ -69,7 +82,7 @@
   <div class="mega" id="mega" hidden><div class="wrap" id="megaIn"></div></div>
 </nav>
 
-<main>
+<main id="icerik" tabindex="-1">
 <div id="home">
 <section class="hero">
   <div class="hero-pic"><img src="img/hero.webp" alt="" width="1016" height="280" fetchpriority="high"></div>
@@ -81,12 +94,12 @@
 
     <div class="finder" id="finder">
       <div class="fb-h"><h2 id="fTitle">Parça bul</h2>
-      <div class="tabs" role="tablist">
-        <button class="on" data-p="arac" role="tab" aria-selected="true">Araca göre</button>
-        <button data-p="oem" role="tab" aria-selected="false">OEM numarası</button>
-        <button data-p="vin" role="tab" aria-selected="false">Şasi no</button>
+      <div class="tabs" role="tablist" aria-label="Arama yöntemi">
+        <button class="on" data-p="arac" id="t-arac" aria-controls="p-arac" role="tab" aria-selected="true">Araca göre</button>
+        <button data-p="oem" id="t-oem" aria-controls="p-oem" tabindex="-1" role="tab" aria-selected="false">OEM numarası</button>
+        <button data-p="vin" id="t-vin" aria-controls="p-vin" tabindex="-1" role="tab" aria-selected="false">Şasi no</button>
       </div></div>
-      <div class="pane" id="p-arac">
+      <div class="pane" role="tabpanel" aria-labelledby="t-arac" id="p-arac">
         <div class="steps">
           <label class="st"><span><em>1</em>Marka</span><select class="sel" id="sB"></select></label>
           <label class="st"><span><em>2</em>Model ve yıl</span><select class="sel" id="sM"></select></label>
@@ -95,12 +108,12 @@
         <button class="btn go" id="goBtn" disabled><span id="goT">Önce marka seçin</span></button>
         <p class="hint">Seçtiğin araç kaydedilir, bir dahaki gelişinde hazır olur.</p>
       </div>
-      <div class="pane" id="p-oem" hidden>
+      <div class="pane" role="tabpanel" aria-labelledby="t-oem" id="p-oem" hidden>
         <label class="st"><span>OEM ya da üretici parça numarası</span><input class="inp mono" id="oemIn" placeholder="03C115561H" autocomplete="off"></label>
         <button class="btn go">Numarayı ara</button>
         <p class="hint">Orijinal numaraya karşılık gelen muadil kodlar da listelenir.</p>
       </div>
-      <div class="pane" id="p-vin" hidden>
+      <div class="pane" role="tabpanel" aria-labelledby="t-vin" id="p-vin" hidden>
         <label class="st"><span>Şasi numarası, 17 hane</span><input class="inp mono" id="vinIn" maxlength="17" placeholder="Ruhsatın E satırı" autocomplete="off" style="text-transform:uppercase"></label>
         <button class="btn go" id="vinBtn">Şasi ile ara</button>
         <p class="hint">En kesin eşleşme budur: motor ve donanım şasiden okunur.</p>
@@ -118,7 +131,7 @@
 <section class="sec alt" id="araclar"><div class="wrap">
   <div class="sh"><h2>Modelini seç</h2><p>Markayı seç, modeline dokun. Marka ve model parça bulucuya yazılır.</p></div>
   <div class="wall">
-    <div class="btabs" id="btabs" role="tablist" aria-label="Marka"></div>
+    <div class="btabs" id="btabs" role="group" aria-label="Marka"></div>
     <div class="wh"><h3 id="wName"></h3><span id="wCount"></span></div>
     <div class="models" id="models"></div>
   </div>
@@ -126,7 +139,7 @@
 
 <section class="sec" id="urunler"><div class="wrap">
   <div class="sh"><h2>Bu hafta çok satanlar</h2>
-    <div class="ptabs" id="ptabs" role="tablist"><button class="on" data-g="c">Çok satanlar</button><button data-g="k">İndirimdekiler</button></div></div>
+    <div class="ptabs" id="ptabs" role="group" aria-label="Ürün grubu"><button class="on" aria-pressed="true" data-g="c">Çok satanlar</button><button aria-pressed="false" data-g="k">İndirimdekiler</button></div></div>
   <div class="prods" id="prods"></div>
   <a href="#parcalar" class="more">Bütün parçaları listele</a>
 </div></section>
@@ -135,7 +148,7 @@
   <p><svg class="ic" aria-hidden="true"><use href="#i-truck"/></svg><b>Aynı gün kargo</b><span>14:00'e kadar verilen siparişler</span></p>
   <p><svg class="ic" aria-hidden="true"><use href="#i-return"/></svg><b>14 gün iade</b><span>Takılmamış, kutusu açılmamış parça</span></p>
   <p><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg><b>Faturalı ve garantili</b><span>Orijinal ve muadil, ikisi de</span></p>
-  <p><svg class="ic" aria-hidden="true"><use href="#i-head"/></svg><b>Parça danışmanı</b><span>0850 333 06 06, hafta içi 09–18</span></p>
+  <p><svg class="ic" aria-hidden="true"><use href="#i-head"/></svg><b>Parça danışmanı</b><span><a href="tel:+908503330606">0850 333 06 06</a>, hafta içi 09–18</span></p>
 </div></section>
 
 <section class="sec b2bs" id="bayi"><div class="wrap">
@@ -164,11 +177,11 @@
       <a class="logo" href="#ana-sayfa"><svg><use href="#mark"/></svg><span><b>Boğaziçi</b><small>Yedek Parça</small></span></a>
       <p class="fdesc">Opel, Chevrolet, Volkswagen, Audi, Skoda, Seat, Peugeot ve Citroën için orijinal ve muadil yedek parça. İstanbul'dan Türkiye'nin her yerine kargo.</p>
       <div class="soc"><a href="#" class="demo" aria-label="Instagram"><svg class="ic"><use href="#i-ig"/></svg></a><a href="#" class="demo" aria-label="Facebook"><svg class="ic"><use href="#i-fb"/></svg></a><a href="#" class="demo" aria-label="YouTube"><svg class="ic"><use href="#i-yt"/></svg></a><a href="#" class="demo" aria-label="LinkedIn"><svg class="ic"><use href="#i-in"/></svg></a></div>
-      <div class="con"><span><svg class="ic"><use href="#i-phone"/></svg>0850 333 06 06</span><span><svg class="ic"><use href="#i-mail"/></svg>destek@bogaziciyedekparca.com</span><span><svg class="ic"><use href="#i-pin"/></svg>İstanbul, Türkiye</span></div>
+      <div class="con"><span><svg class="ic"><use href="#i-phone"/></svg><a href="tel:+908503330606">0850 333 06 06</a></span><span><svg class="ic"><use href="#i-mail"/></svg><a href="mailto:destek@bogaziciyedekparca.com">destek@bogaziciyedekparca.com</a></span><span><svg class="ic"><use href="#i-pin"/></svg>İstanbul, Türkiye</span></div>
     </div>
-    <div><h4>Kurumsal</h4><ul><li><a href="#" class="demo">Hakkımızda</a></li><li><a href="#" class="demo">İletişim</a></li><li><a href="#" class="demo">Kariyer</a></li><li><a href="#bayi-basvuru">Bayi başvurusu</a></li></ul></div>
-    <div><h4>Müşteri hizmetleri</h4><ul><li><a href="#" class="demo">Sıkça sorulan sorular</a></li><li><a href="#" class="demo">İade ve değişim</a></li><li><a href="#" class="demo">Garanti koşulları</a></li><li><a href="#" class="demo">Teslimat bilgileri</a></li></ul></div>
-    <div><h4>Hesabım</h4><ul><li><a href="#giris">Üye ol</a></li><li><a href="#giris">Giriş yap</a></li><li><a href="#" class="demo">Sipariş takibi</a></li><li><a href="#favoriler">Favorilerim</a></li></ul></div>
+    <div><h2>Kurumsal</h2><ul><li><a href="#" class="demo">Hakkımızda</a></li><li><a href="#" class="demo">İletişim</a></li><li><a href="#" class="demo">Kariyer</a></li><li><a href="#bayi-basvuru">Bayi başvurusu</a></li></ul></div>
+    <div><h2>Müşteri hizmetleri</h2><ul><li><a href="#" class="demo">Sıkça sorulan sorular</a></li><li><a href="#" class="demo">İade ve değişim</a></li><li><a href="#" class="demo">Garanti koşulları</a></li><li><a href="#" class="demo">Teslimat bilgileri</a></li></ul></div>
+    <div><h2>Hesabım</h2><ul><li><a href="#giris">Üye ol</a></li><li><a href="#giris">Giriş yap</a></li><li><a href="#" class="demo">Sipariş takibi</a></li><li><a href="#favoriler">Favorilerim</a></li></ul></div>
   </div>
   <div class="fb"><div class="wrap"><span>© 2026 Boğaziçi Yedek Parça</span><div class="pay"><span>VISA</span><span>mastercard</span><span>troy</span><span>3D Secure</span></div></div></div>
 </footer>
