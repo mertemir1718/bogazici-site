@@ -48,26 +48,36 @@ const P=[
  {id:"p22",n:"Marş motoru",c:"Elektrik",mk:"Valeo",t:"Muadil",oem:"02Z911023F",eq:["438170","0 001 123 012"],p:3990,s:0,img:"c-elek",fit:["Golf 6","Polo","Fabia","Ibiza"],sp:[["Güç","1.1 kW"],["Diş sayısı","10"]]},
  {id:"p23",n:"V kayışı 6PK1070",c:"Triger ve kayış",mk:"Gates",t:"Muadil",oem:"6PK1070",eq:["6PK1070","6 PK 1070"],p:389.9,s:80,img:"c-motor",fit:["Corsa D","Astra H","Combo","Meriva"],sp:[["Kanal","6"],["Uzunluk","1070 mm"]]},
  {id:"p24",n:"Arka amortisör",c:"Süspansiyon",mk:"Sachs",t:"Orijinal",oem:"5Q0513025",eq:["317 571","557 909"],p:1590,s:16,img:"p-amort",fit:["Golf 7","A3 Sportback","Octavia III","Leon III"],sp:[["Montaj tarafı","Arka, sağ / sol"],["Tip","Gazlı"]]}];
+/* ÖRNEK VERİ: parçanın uyduğu motorlar. Listede olmayan ürünler o modelin bütün motorlarına uyar sayılır. Gerçek liste firmadan gelecek. */
+const ENGINES={p1:["1.6 TDI","2.0 TDI"],p2:["1.2 TSI","1.4 TSI","1.4 TFSI"],p9:["1.6 TDI","2.0 TDI"],p10:["1.0 TSI","1.2 TSI","1.4 TSI","1.0 TFSI","1.4 TFSI"],p11:["1.4 Turbo","1.6 Benzin"],p14:["1.6 HDi","1.5 BlueHDi"],p15:["1.2 Benzin","1.4 Benzin","1.4 Turbo","1.6 Benzin"],p19:["1.6 HDi"],p22:["1.2 TSI","1.4 TSI"],p23:["1.2 Benzin","1.4 Benzin"]};
+/* her ürünün menüdeki alt kategorisi */
+const SUBOF={"p1":["Hava filtresi"],"p2":["Yağ filtresi"],"p3":["Fren diski"],"p4":["Fren balatası"],"p5":["Amortisör"],"p6":["Akü"],"p7":["Motor yağı"],"p8":["Ön far"],"p9":["Şarj dinamosu"],"p10":["Triger seti","Devirdaim"],"p11":["Debriyaj seti"],"p12":["Salıncak"],"p13":["Polen filtresi"],"p14":["Yakıt filtresi"],"p15":["Buji"],"p16":["Stop lambası"],"p17":["Tampon"],"p18":["Antifriz"],"p19":["Silindir kapak contası"],"p20":["Fren balatası"],"p21":["Rotil"],"p22":["Marş motoru"],"p23":["V kayışı"],"p24":["Amortisör"]};
+P.forEach(p=>{p.en=ENGINES[p.id];p.sub=SUBOF[p.id]||[]});
 const byId=id=>P.find(p=>p.id==id);
 const HOME={c:["p1","p2","p3","p5","p6"],k:["p2","p7","p8","p9","p18"]};
 
 /* ---------- state ---------- */
 let car=store.get("bma-car",null);if(car&&!CARS[car.brand])car=null;
-let cart=store.get("bma-cart",[]).filter(x=>byId(x.id));
+const maxQ=id=>Math.min(byId(id).s,99);
+let cart=store.get("bma-cart",[]).filter(x=>byId(x.id)&&maxQ(x.id)>0).map(x=>({id:x.id,q:Math.max(1,Math.min(x.q,maxQ(x.id)))}));
 const fav=new Set(store.get("bma-fav",[]).filter(byId));
-const F={cats:new Set(),mks:new Set(),types:new Set(),min:"",max:"",stock:false,fit:true,q:"",sort:"rec"};
+const F={cats:new Set(),mks:new Set(),types:new Set(),min:"",max:"",stock:false,deal:false,sub:"",fit:true,q:"",sort:"rec"};
+const resetF=()=>{F.cats.clear();F.mks.clear();F.types.clear();F.min=F.max=F.q=F.sub="";F.stock=F.deal=false;F.fit=!!car;F.sort="rec";$("#q").value=""};
 const saveCart=()=>{store.set("bma-cart",cart);hdr()};
 const saveFav=()=>{store.set("bma-fav",[...fav]);hdr()};
-const fits=p=>!car?null:(p.all||(p.fit||[]).includes(car.model));
+const fits=p=>!car?null:(p.all||((p.fit||[]).includes(car.model)&&(!p.en||p.en.includes(car.eng))));
 const hdr=()=>{const n=cart.reduce((a,x)=>a+x.q,0);$("#cN").hidden=!n;$("#cN").textContent=n;$("#cT").textContent=n+" ürün";$("#fN").hidden=!fav.size;$("#fN").textContent=fav.size};
 
 const t=$("#toast");let tm;
 const toast=m=>{t.textContent=m;t.classList.add("on");clearTimeout(tm);tm=setTimeout(()=>t.classList.remove("on"),2800)};
-const addCart=(id,q=1)=>{const x=cart.find(x=>x.id==id);x?x.q=Math.min(x.q+q,99):cart.push({id,q});saveCart();toast(`${byId(id).n} sepete eklendi`)};
+/* stoktan fazlasını eklemez; hiç eklenemediyse false döner */
+const addCart=(id,q=1)=>{const x=cart.find(x=>x.id==id),p=byId(id),had=x?x.q:0,n=Math.min(q,maxQ(id)-had);
+ if(n<=0){toast(`Stokta ${p.s} adet var, hepsi sepetinde.`);return false}
+ x?x.q+=n:cart.push({id,q:n});saveCart();toast(n<q?`Stokta ${p.s} adet var, sepete ${n} adet eklendi.`:`${p.n} sepete eklendi`);return true};
 
 /* ---------- shared bits ---------- */
 const stockTxt=s=>s==0?['o',"Stokta yok"]:s<5?['l',`Son ${s} adet`]:['',"Stokta"];
-const fitLine=p=>{const f=fits(p);return f===null?`<span class="fit">${esc(p.all?"Çoğu binek araca uyar":fitText(p))}</span>`:f?`<span class="fit y">${I("check")}${esc(car.brand+" "+car.model)} aracına uyar</span>`:`<span class="fit n">${I("x")}${esc(car.model)} aracına uymaz</span>`};
+const fitLine=p=>{const f=fits(p);return f===null?`<span class="fit">${esc(p.all?"Çoğu binek araca uyar":fitText(p))}</span>`:f?`<span class="fit y">${I("check")}${esc(car.brand+" "+car.model)} aracına uyar</span>`:`<span class="fit n">${I("x")}${esc(car.model+" "+car.eng)} aracına uymaz</span>`};
 const fitText=p=>{const by={};(p.fit||[]).forEach(m=>{const b=brandOf(m);(by[b]=by[b]||[]).push(m)});return Object.entries(by).map(([b,ms])=>`${b} ${ms.slice(0,3).join(", ")}${ms.length>3?"…":""}`).join("; ")};
 const card=p=>{const st=stockTxt(p.s);return `<article class="p"><div class="pi">${p.b?`<span class="bdg ${p.b[1]}">${p.b[0]}</span>`:""}<button class="fav${fav.has(p.id)?" on":""}" data-f="${p.id}" aria-label="Favorilere ekle" aria-pressed="${fav.has(p.id)}">${I("heart")}</button><a class="lk" href="#urun-${p.id}" tabindex="-1" style="display:contents"><img src="img/${p.img}.webp" alt="${esc(p.n)}" loading="lazy"></a></div>
  <div class="pb"><span class="mk2">${esc(p.mk)}</span><a class="lk" href="#urun-${p.id}"><h3>${esc(p.n)}</h3></a><span class="oem">OEM ${esc(p.oem)}</span>${fitLine(p)}<span class="st2 ${st[0]}">${st[1]}</span>
@@ -88,10 +98,10 @@ const drawPlate=()=>{const el=$("#plate");if(!el)return;let b=sB.value,m=sM.valu
  el.querySelectorAll(".co").forEach((c,i)=>c.animate([{opacity:0,transform:"translateY(4px)"},{opacity:1,transform:"none"}],{duration:260,delay:620+i*45,easing:"cubic-bezier(0.23,1,0.32,1)",fill:"backwards"}))};
 
 $("#brandNav").innerHTML=BR.map(b=>`<button class="bl" data-nb="${b}">${b}</button>`).join("");
-$("#megaIn").innerHTML=CATS.map(c=>`<div><h4><a href="#parcalar" data-cat="${c}">${c}</a></h4><ul>${SUB[c].map(x=>`<li><a href="#parcalar" data-cat="${c}">${x}</a></li>`).join("")}</ul></div>`).join("");
+$("#megaIn").innerHTML=CATS.map(c=>`<div><h4><a href="#parcalar" data-cat="${c}">${c}</a></h4><ul>${SUB[c].map(x=>`<li><a href="#parcalar" data-cat="${c}" data-sub="${x}">${x}</a></li>`).join("")}</ul></div>`).join("");
 let wallB=car?car.brand:BR[0];
 const drawWall=()=>{const list=CARS[wallB];
- $("#btabs").innerHTML=BR.map(b=>`<button role="tab" aria-selected="${b==wallB}" class="${b==wallB?"on":""}" data-wb="${b}">${b.toLocaleUpperCase("tr")}</button>`).join("");
+ $("#btabs").innerHTML=BR.map(b=>`<button role="tab" aria-selected="${b==wallB}" class="${b==wallB?"on":""}" data-wb="${b}">${b.toLocaleUpperCase("en")}</button>`).join("");
  $("#wName").textContent=wallB;$("#wCount").textContent=list.length+" model";
  $("#models").innerHTML=list.map((m,i)=>`<button class="mdl${car&&car.brand==wallB&&car.model==m[0]?" on":""}" style="--i:${i}" data-mb="${wallB}" data-mm="${esc(m[0])}">${carSVG(m[2],m[3])}<b>${esc(m[0])}</b><small>${m[1]}</small></button>`).join("");drawStage()};
 const drawStage=(mm)=>{const st=$("#stage");if(!st)return;const list=CARS[wallB];const pick=mm||(sB.value==wallB&&sM.value)||(car&&car.brand==wallB&&car.model)||list[0][0];const m=list.find(x=>x[0]==pick)||list[0];
@@ -107,12 +117,12 @@ sM.onchange=()=>{setModel(sM.value);drawStage();if(sM.value)sE.focus()};sE.oncha
 const setCar=c=>{car=c;store.set("bma-car",c);F.fit=!!c;
  $("#mycarT").textContent=c?`${c.brand} ${c.model} (${yearsOf(c.brand,c.model)}) · ${c.eng}`:"";$("#mycar").classList.toggle("on",!!c);drawWall();drawHome()};
 const clearCar=()=>{setCar(null);setBrand("");store.set("bma-car",null)};
-go.onclick=()=>{if(go.disabled)return;setCar({brand:sB.value,model:sM.value,eng:sE.value});location.hash="parcalar"};
-$("#vinBtn").onclick=()=>{const v=$("#vinIn").value.trim();if(v.length!=17){toast("Şasi numarası 17 haneli olmalı. Ruhsatın E satırına bakın.");$("#vinIn").focus();return}setCar({brand:"Volkswagen",model:"Golf 7",eng:"1.6 TDI"});setBrand("Volkswagen");setModel("Golf 7");sE.value="1.6 TDI";step();toast("Örnek sorgu: Volkswagen Golf 7 1.6 TDI bulundu.");location.hash="parcalar"};
+go.onclick=()=>{if(go.disabled)return;setCar({brand:sB.value,model:sM.value,eng:sE.value});resetF();location.hash="parcalar"};
+$("#vinBtn").onclick=()=>{const v=$("#vinIn").value.trim();if(v.length!=17){toast("Şasi numarası 17 haneli olmalı. Ruhsatın E satırına bakın.");$("#vinIn").focus();return}setCar({brand:"Volkswagen",model:"Golf 7",eng:"1.6 TDI"});setBrand("Volkswagen");setModel("Golf 7");sE.value="1.6 TDI";step();resetF();toast("Örnek sorgu: Volkswagen Golf 7 1.6 TDI bulundu.");location.hash="parcalar"};
 $("#clr").onclick=()=>{clearCar();sB.focus()};
 $$(".tabs button").forEach(b=>b.onclick=()=>{$$(".tabs button").forEach(x=>{x.classList.toggle("on",x==b);x.setAttribute("aria-selected",x==b)});["arac","oem","vin"].forEach(k=>$("#p-"+k).hidden=k!=b.dataset.p)});
 $("#p-oem .go").classList.remove("demo");
-$("#p-oem .go").onclick=()=>{const v=$("#oemIn").value.trim();if(!v){toast("Bir OEM ya da parça numarası yazın.");$("#oemIn").focus();return}F.q=v;location.hash="parcalar";route()};
+$("#p-oem .go").onclick=()=>{const v=$("#oemIn").value.trim();if(!v){toast("Bir OEM ya da parça numarası yazın.");$("#oemIn").focus();return}resetF();F.q=v;location.hash="parcalar";route()};
 $("#btabs").addEventListener("click",e=>{const b=e.target.closest("[data-wb]");if(!b)return;wallB=b.dataset.wb;drawWall()});
 $("#models").addEventListener("mouseover",e=>{const b=e.target.closest("[data-mm]");if(b)drawStage(b.dataset.mm)});
 $("#models").addEventListener("mouseleave",()=>drawStage());
@@ -124,14 +134,14 @@ $("#ptabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;grp=b.da
 /* ---------- listing ---------- */
 const filtered=()=>{let L=P.filter(p=>{
  if(F.q){const q=F.q.toLocaleLowerCase("tr").replace(/\s/g,"");const hay=[p.n,p.oem,p.mk,p.c,...(p.eq||[])].join("|").toLocaleLowerCase("tr").replace(/\s/g,"");if(!hay.includes(q))return false}
- if(F.cats.size&&!F.cats.has(p.c))return false;if(F.mks.size&&!F.mks.has(p.mk))return false;if(F.types.size&&!F.types.has(p.t))return false;
+ if(F.sub&&!p.sub.includes(F.sub))return false;if(F.deal&&!p.o)return false;if(F.cats.size&&!F.cats.has(p.c))return false;if(F.mks.size&&!F.mks.has(p.mk))return false;if(F.types.size&&!F.types.has(p.t))return false;
  if(F.min!==""&&p.p<+F.min)return false;if(F.max!==""&&p.p>+F.max)return false;if(F.stock&&p.s==0)return false;if(car&&F.fit&&!fits(p))return false;return true});
  const s={rec:(a,b)=>(b.b?1:0)-(a.b?1:0),asc:(a,b)=>a.p-b.p,desc:(a,b)=>b.p-a.p,disc:(a,b)=>((b.o?1-b.p/b.o:0)-(a.o?1-a.p/a.o:0))}[F.sort];return L.sort(s)};
 const countBy=(key,val)=>P.filter(p=>p[key]==val&&(!car||!F.fit||fits(p))).length;
 const viewList=()=>{
  const mks=[...new Set(P.map(p=>p.mk))].sort((a,b)=>a.localeCompare(b,"tr"));
  const chk=(grp,v,key)=>`<label class="chk"><input type="checkbox" data-fg="${grp}" value="${esc(v)}" ${F[grp].has(v)?"checked":""}>${esc(v)}<em>${countBy(key,v)}</em></label>`;
- const title=F.q?`“${esc(F.q)}” için sonuçlar`:F.cats.size==1?esc([...F.cats][0]):car?`${esc(car.brand+" "+car.model)} yedek parçaları`:"Tüm yedek parçalar";
+ const title=F.q?`“${esc(F.q)}” için sonuçlar`:F.sub?esc(F.sub):F.deal?"İndirimdeki parçalar":F.cats.size==1?esc([...F.cats][0]):car?`${esc(car.brand+" "+car.model)} yedek parçaları`:"Tüm yedek parçalar";
  return `<div class="wrap pg">${crumb([["Yedek parçalar"]])}
  <div class="ptitle"><div><h1>${title}</h1><p>Orijinal ve muadil parçalar, OEM numarasıyla eşleştirilmiş.</p></div></div>
  ${car?`<div class="carbar"><div class="cv">${carSmall()}</div><div><b>${esc(car.brand+" "+car.model)}</b><span>${yearsOf(car.brand,car.model)} · ${esc(car.eng)}</span></div><div class="sp"><a class="btn" href="#ana-sayfa" data-goto="finder">Aracı değiştir</a></div></div>`
@@ -140,7 +150,7 @@ const viewList=()=>{
   <aside class="flt" id="flt" aria-label="Filtreler">
    <div class="fh"><h3>Filtreler</h3><button class="rm" id="fClose" aria-label="Kapat">${I("x")}</button></div>
    ${car?`<div class="fg2"><label class="tgl">Sadece aracıma uyanlar<input type="checkbox" id="fFit" ${F.fit?"checked":""}></label></div>`:""}
-   <div class="fg2"><label class="tgl">Sadece stoktakiler<input type="checkbox" id="fStock" ${F.stock?"checked":""}></label></div>
+   <div class="fg2"><label class="tgl">Sadece stoktakiler<input type="checkbox" id="fStock" ${F.stock?"checked":""}></label><label class="tgl">Sadece indirimdekiler<input type="checkbox" id="fDeal" ${F.deal?"checked":""}></label></div>
    <div class="fg2"><h4>Kategori</h4>${CATS.map(c=>chk("cats",c,"c")).join("")}</div>
    <div class="fg2"><h4>Parça tipi</h4>${["Orijinal","Muadil"].map(c=>chk("types",c,"t")).join("")}</div>
    <div class="fg2"><h4>Fiyat aralığı (₺)</h4><div class="prg"><input inputmode="numeric" id="fMin" placeholder="En az" value="${esc(F.min)}" aria-label="En az fiyat"><span>–</span><input inputmode="numeric" id="fMax" placeholder="En çok" value="${esc(F.max)}" aria-label="En çok fiyat"></div></div>
@@ -152,19 +162,20 @@ const viewList=()=>{
    <div class="chips" id="chips"></div><div class="grid" id="res"></div></section>
  </div></div>`};
 const drawRes=()=>{const L=filtered();$("#rc").innerHTML=`<b>${L.length}</b> ürün bulundu`;
- const ch=[];if(F.q)ch.push(["q","",`Arama: ${F.q}`]);["cats","types","mks"].forEach(g=>F[g].forEach(v=>ch.push([g,v,v])));if(F.min!=="")ch.push(["min","",`En az ₺${F.min}`]);if(F.max!=="")ch.push(["max","",`En çok ₺${F.max}`]);if(F.stock)ch.push(["stock","","Stoktakiler"]);
+ const ch=[];if(F.q)ch.push(["q","",`Arama: ${F.q}`]);["cats","types","mks"].forEach(g=>F[g].forEach(v=>ch.push([g,v,v])));if(F.min!=="")ch.push(["min","",`En az ₺${F.min}`]);if(F.max!=="")ch.push(["max","",`En çok ₺${F.max}`]);if(F.stock)ch.push(["stock","","Stoktakiler"]);if(F.deal)ch.push(["deal","","İndirimdekiler"]);if(F.sub)ch.push(["sub","",F.sub]);
  $("#chips").innerHTML=ch.map(c=>`<button data-rc="${c[0]}" data-rv="${esc(c[1])}">${esc(c[2])}${I("x")}</button>`).join("")+(ch.length>1?`<button class="lnk" data-rc="all" style="border:0;background:none">Tümünü temizle</button>`:"");
- $("#res").innerHTML=L.length?L.map(card).join(""):`<div class="empty" style="grid-column:1/-1">${I("search","big")}<h3>Bu filtrelerle parça bulunamadı</h3><p>${car&&F.fit?`${esc(car.brand+" "+car.model)} için bu kriterlere uyan parça yok. Filtreleri gevşetin ya da "Sadece aracıma uyanlar" seçeneğini kapatın.`:"Filtreleri azaltmayı ya da farklı bir arama yapmayı deneyin."}</p><button class="btn" data-rc="all">Filtreleri temizle</button></div>`};
+ const noSub=F.sub&&!P.some(p=>p.sub.includes(F.sub));
+ $("#res").innerHTML=L.length?L.map(card).join(""):noSub?`<div class="empty" style="grid-column:1/-1">${I("search","big")}<h3>Bu bölümde henüz ürün yok</h3><p>Sunum sürümünde ${esc(F.sub)} için örnek ürün eklenmedi.</p><button class="btn" data-rc="sub">Bütün kategoriyi göster</button></div>`:`<div class="empty" style="grid-column:1/-1">${I("search","big")}<h3>Bu filtrelerle parça bulunamadı</h3><p>${car&&F.fit?`${esc(car.brand+" "+car.model)} için bu kriterlere uyan parça yok. Filtreleri gevşetin ya da "Sadece aracıma uyanlar" seçeneğini kapatın.`:"Filtreleri azaltmayı ya da farklı bir arama yapmayı deneyin."}</p><button class="btn" data-rc="all">Filtreleri temizle</button></div>`};
 const bindList=()=>{$("#fSort").value=F.sort;drawRes();
  const fl=$("#flt"),ov=$("#ov");const open=v=>{fl.classList.toggle("open",v);ov.classList.toggle("on",v)};
  $("#fOpen").onclick=()=>open(true);$("#fClose").onclick=()=>open(false);$("#fApply").onclick=()=>open(false);ov.onclick=()=>open(false);
- fl.addEventListener("change",e=>{const x=e.target;if(x.dataset.fg){x.checked?F[x.dataset.fg].add(x.value):F[x.dataset.fg].delete(x.value)}else if(x.id=="fFit")F.fit=x.checked;else if(x.id=="fStock")F.stock=x.checked;drawRes()});
+ fl.addEventListener("change",e=>{const x=e.target;if(x.dataset.fg){x.checked?F[x.dataset.fg].add(x.value):F[x.dataset.fg].delete(x.value);if(x.dataset.fg=="cats"&&F.sub){F.sub="";render();return}}else if(x.id=="fFit")F.fit=x.checked;else if(x.id=="fStock")F.stock=x.checked;else if(x.id=="fDeal")F.deal=x.checked;drawRes()});
  const num=v=>v.replace(/[^\d]/g,"");["fMin","fMax"].forEach(id=>$("#"+id).addEventListener("input",e=>{e.target.value=num(e.target.value);F[id=="fMin"?"min":"max"]=e.target.value;drawRes()}));
  $("#fSort").onchange=e=>{F.sort=e.target.value;drawRes()};
  $(".lay").addEventListener("click",e=>{const r=e.target.closest("[data-rc]");if(!r)return;const k=r.dataset.rc,v=r.dataset.rv;
-  if(k=="all"){F.cats.clear();F.mks.clear();F.types.clear();F.min=F.max=F.q="";F.stock=false;F.fit=!!car;render();return}
-  if(k=="q")F.q="";else if(k=="min")F.min="";else if(k=="max")F.max="";else if(k=="stock")F.stock=false;else F[k].delete(v);
-  if(k=="q"){render();return}$$(`#flt input[data-fg="${k}"]`).forEach(i=>{if(i.value==v)i.checked=false});if(k=="min")$("#fMin").value="";if(k=="max")$("#fMax").value="";if(k=="stock")$("#fStock").checked=false;drawRes()})};
+  if(k=="all"){resetF();render();return}
+  if(k=="q"){F.q="";$("#q").value=""}else if(k=="sub")F.sub="";else if(k=="deal")F.deal=false;else if(k=="min")F.min="";else if(k=="max")F.max="";else if(k=="stock")F.stock=false;else{F[k].delete(v);if(k=="cats")F.sub=""}
+  if(k=="q"||k=="sub"||k=="deal"||k=="cats"){render();return}$$(`#flt input[data-fg="${k}"]`).forEach(i=>{if(i.value==v)i.checked=false});if(k=="min")$("#fMin").value="";if(k=="max")$("#fMax").value="";if(k=="stock")$("#fStock").checked=false;drawRes()})};
 
 /* ---------- product ---------- */
 let qty=1,ptab="fit";
@@ -172,10 +183,10 @@ const viewProduct=p=>{const st=stockTxt(p.s),f=fits(p);qty=1;ptab="fit";
  const sim=P.filter(x=>x.c==p.c&&x.id!=p.id).slice(0,4);
  const fitBox=f===null?`<div class="fitbox q">${I("car")}<span><b>Aracınıza uyuyor mu?</b>Aracınızı seçin, hemen kontrol edelim.</span><a href="#ana-sayfa" data-goto="finder">Araç seç</a></div>`
   :f?`<div class="fitbox y">${I("check")}<span><b>${esc(car.brand+" "+car.model)} aracınıza uygun</b>${esc(car.eng)} · ${yearsOf(car.brand,car.model)}</span></div>`
-  :`<div class="fitbox n">${I("alert")}<span><b>${esc(car.brand+" "+car.model)} aracınıza uygun değil</b>Uyumlu araçlar listesine bakın ya da benzer parçalara geçin.</span><a href="#parcalar" data-cat="${esc(p.c)}">Uyanları göster</a></div>`;
+  :`<div class="fitbox n">${I("alert")}<span><b>${esc(car.brand+" "+car.model+" "+car.eng)} aracınıza uygun değil</b>Uyumlu araçlar listesine bakın ya da benzer parçalara geçin.</span><a href="#parcalar" data-cat="${esc(p.c)}">Uyanları göster</a></div>`;
  return `<div class="wrap pg">${crumb([["Yedek parçalar","#parcalar"],[p.c,"#parcalar",p.c],[p.n]]).replace(`href="#parcalar">${esc(p.c)}`,`href="#parcalar" data-cat="${esc(p.c)}">${esc(p.c)}`)}
  <div class="pd"><div class="gal">${p.b?`<span class="bdg ${p.b[1]}">${p.b[0]}</span>`:""}<img src="img/${p.img}.webp" alt="${esc(p.n)}"></div>
-  <div class="buy"><span class="mk">${esc(p.mk.toLocaleUpperCase("tr"))}</span><h1>${esc(p.n)}</h1>
+  <div class="buy"><span class="mk">${esc(p.mk.toLocaleUpperCase("en"))}</span><h1>${esc(p.n)}</h1>
    <div class="meta"><span class="oem">OEM ${esc(p.oem)}</span><span class="typ ${p.t=="Muadil"?"m":""}">${p.t}</span><span class="st2 ${st[0]}">${st[1]}</span></div>
    ${fitBox}
    <div class="bigp"><strong>${tl(p.p)}</strong>${p.o?`<s>${tl(p.o)}</s><em>−%${Math.round((1-p.p/p.o)*100)}</em>`:""}</div><p class="kdv">KDV dahil fiyat</p>
@@ -188,7 +199,7 @@ const viewProduct=p=>{const st=stockTxt(p.s),f=fits(p);qty=1;ptab="fit";
  ${sim.length?`<div class="sh" style="margin-top:clamp(32px,4vw,48px)"><div><h2>Aynı kategoride</h2></div><a class="ghost" href="#parcalar" data-cat="${esc(p.c)}">Tümünü gör${I("right")}</a></div><div class="grid">${sim.map(card).join("")}</div>`:""}</div>`};
 const drawDP=p=>{let h;
  if(ptab=="fit"){h=p.all?`<p style="margin:0">Bu ürün çoğu binek araçla uyumludur. Emin olmak için ürün özelliklerini aracınızın kullanım kılavuzuyla karşılaştırın ya da bize danışın.</p>`
-  :`<div class="scroll"><table class="tbl"><thead><tr><th>Marka</th><th>Model</th><th>Üretim yılı</th></tr></thead><tbody>${p.fit.map(m=>{const b=brandOf(m);return `<tr class="${car&&car.model==m?"me":""}"><td>${b}</td><td>${esc(m)}${car&&car.model==m?" · sizin aracınız":""}</td><td>${yearsOf(b,m)}</td></tr>`}).join("")}</tbody></table></div>`}
+  :`<div class="scroll"><table class="tbl"><thead><tr><th>Marka</th><th>Model</th><th>Üretim yılı</th><th>Motor</th></tr></thead><tbody>${p.fit.map(m=>{const b=brandOf(m),me=car&&car.model==m&&fits(p);return `<tr class="${me?"me":""}"><td>${b}</td><td>${esc(m)}${me?" · sizin aracınız":""}</td><td class="nw">${yearsOf(b,m)}</td><td class="eng">${p.en?ENG[b].filter(e=>p.en.includes(e)).map(e=>`<span>${esc(e)}</span>`).join(", "):"Tüm motorlar"}</td></tr>`}).join("")}</tbody></table></div><p class="note">Sunum sürümü: model ve motor eşleşmeleri örnektir.</p>`}
  else if(ptab=="eq"){h=p.eq.length?`<div class="scroll"><table class="tbl"><thead><tr><th>Kod</th><th>Tür</th></tr></thead><tbody><tr><td class="mono">${esc(p.oem)}</td><td>Orijinal (OEM)</td></tr>${p.eq.map(c=>`<tr><td class="mono">${esc(c)}</td><td>Muadil üretici kodu</td></tr>`).join("")}</tbody></table></div>`:`<p style="margin:0;color:var(--mute)">Bu parça için kayıtlı muadil kod yok.</p>`}
  else h=`<div class="scroll"><table class="tbl"><tbody><tr><td>Üretici</td><td>${esc(p.mk)}</td></tr><tr><td>Parça tipi</td><td>${p.t}</td></tr><tr><td>Kategori</td><td>${esc(p.c)}</td></tr>${p.sp.map(s=>`<tr><td>${esc(s[0])}</td><td>${esc(s[1])}</td></tr>`).join("")}</tbody></table></div>`;
  $("#dp").innerHTML=h};
@@ -196,7 +207,7 @@ const bindProduct=p=>{drawDP(p);
  $(".dtabs").onclick=e=>{const b=e.target.closest("[data-pt]");if(!b)return;ptab=b.dataset.pt;$$(".dtabs button").forEach(x=>x.classList.toggle("on",x==b));drawDP(p)};
  const max=Math.max(1,Math.min(p.s,99)),q=$("#qv");const setQ=v=>{qty=Math.max(1,Math.min(max,v||1));q.value=qty;$("#qm").disabled=qty<=1;$("#qp").disabled=qty>=max};
  $("#qm").onclick=()=>setQ(qty-1);$("#qp").onclick=()=>setQ(qty+1);q.onchange=()=>setQ(parseInt(q.value,10));
- $("#buy").onclick=()=>{if(p.s==0)return;addCart(p.id,qty);const b=$("#buy");b.classList.add("done");b.innerHTML=I("check")+"Sepete eklendi";setTimeout(()=>{b.classList.remove("done");b.innerHTML=I("cart")+"Sepete ekle"},1500)}};
+ $("#buy").onclick=()=>{if(p.s==0||!addCart(p.id,qty))return;const b=$("#buy");b.classList.add("done");b.innerHTML=I("check")+"Sepete eklendi";setTimeout(()=>{b.classList.remove("done");b.innerHTML=I("cart")+"Sepete ekle"},1500)}};
 
 /* ---------- cart ---------- */
 const SHIP=89.9,FREE=1500;
@@ -212,13 +223,13 @@ const drawCart=()=>{if(!cart.length){render();return}
  const n=cart.reduce((a,x)=>a+x.q,0),sub=cart.reduce((a,x)=>a+byId(x.id).p*x.q,0),save=cart.reduce((a,x)=>{const p=byId(x.id);return a+(p.o?(p.o-p.p)*x.q:0)},0);
  const disc=coupon.code=="BOGAZICI10"?Math.round(sub*.1*100)/100:0,ship=sub-disc>=FREE?0:SHIP,tot=sub-disc+ship,left=Math.max(0,FREE-(sub-disc));
  $("#cSub").textContent=`${n} ürün`;
- $("#sum").innerHTML=`<h3>Sipariş özeti</h3><div class="srow"><span>Ara toplam</span><span>${tl(sub)}</span></div>${save?`<div class="srow" style="color:var(--green)"><span>İndirim kazancın</span><span>${tl(save)}</span></div>`:""}${disc?`<div class="srow" style="color:var(--green)"><span>Kupon (BOGAZICI10)</span><span>−${tl(disc)}</span></div>`:""}<div class="srow"><span>Kargo</span><span>${ship?tl(ship):"Ücretsiz"}</span></div>
+ $("#sum").innerHTML=`<h3>Sipariş özeti</h3><div class="srow"><span>Ara toplam</span><span>${tl(sub)}</span></div>${save?`<div class="srow" style="color:var(--ok)"><span>İndirim kazancın</span><span>${tl(save)}</span></div>`:""}${disc?`<div class="srow" style="color:var(--ok)"><span>Kupon (BOGAZICI10)</span><span>−${tl(disc)}</span></div>`:""}<div class="srow"><span>Kargo</span><span>${ship?tl(ship):"Ücretsiz"}</span></div>
  <div class="ship">${left?`Ücretsiz kargo için <b>${tl(left)}</b> daha ekle.`:"Ücretsiz kargo kazandın."}<div class="bar"><i style="width:${Math.min(100,(sub-disc)/FREE*100)}%"></i></div></div>
  <form class="cpn" id="cpn"><input id="cpI" placeholder="Kupon kodu" aria-label="Kupon kodu" value="${esc(coupon.code)}"><button class="ghost">Uygula</button></form>
  <div class="srow t"><span>Toplam</span><span>${tl(tot)}</span></div><p class="kdv">KDV dahil</p>
  <button class="btn" id="checkout" style="width:100%;height:52px;font-size:16px">Siparişi tamamla${I("right")}</button>
  <p class="small">Örnek kupon: BOGAZICI10</p>`;
- $("#cpn").onsubmit=e=>{e.preventDefault();const v=$("#cpI").value.trim().toLocaleUpperCase("tr");if(v=="BOGAZICI10"){coupon.code=v;toast("Kupon uygulandı: %10 indirim");drawCart()}else{toast(v?"Bu kupon kodu geçerli değil.":"Bir kupon kodu yazın.")}};
+ $("#cpn").onsubmit=e=>{e.preventDefault();const v=$("#cpI").value.trim().toLocaleUpperCase("tr").replace(/İ/g,"I");if(v=="BOGAZICI10"){coupon.code=v;toast("Kupon uygulandı: %10 indirim");drawCart()}else{toast(v?"Bu kupon kodu geçerli değil.":"Bir kupon kodu yazın.")}};
  $("#checkout").onclick=()=>toast("Ödeme adımı sistem kurulumunda eklenecek. Şu an sipariş alınmıyor.")};
 const bindCart=()=>{if(!cart.length)return;drawCart();
  $("#clist").addEventListener("click",e=>{const q=e.target.closest("[data-cq]"),r=e.target.closest("[data-cr]");
@@ -249,11 +260,11 @@ const drawAuth=()=>{const f=$("#authF");
  ${amode=="in"?`<div style="display:flex;justify-content:space-between;align-items:center;margin:-4px 0 16px"><label class="cb" style="margin:0"><input type="checkbox">Beni hatırla</label><button type="button" class="lnk demo">Şifremi unuttum</button></div>`
  :`<label class="cb" id="w-kvkk"><input type="checkbox" id="kvkk"><span><a href="#" class="demo">Üyelik sözleşmesini</a> ve <a href="#" class="demo">KVKK aydınlatma metnini</a> okudum, kabul ediyorum.</span></label>`}
  <button class="btn full">${amode=="in"?"Giriş yap":"Üye ol"}</button>
- ${aType=="d"&&amode=="up"?`<p class="small">Toptan fiyat için <a href="#bayi-basvuru" style="color:var(--link);font-weight:600">bayi başvuru formunu</a> doldurman yeterli.</p>`:`<p class="small">Bu bir sunum örneğidir, bilgiler kaydedilmez.</p>`}</form>`;
+ ${aType=="d"&&amode=="up"?`<p class="small">Toptan fiyat için <a href="#bayi-basvuru" style="color:var(--line);font-weight:600">bayi başvuru formunu</a> doldurman yeterli.</p>`:`<p class="small">Bu bir sunum örneğidir, bilgiler kaydedilmez.</p>`}</form>`;
  f.querySelectorAll("[data-am]").forEach(b=>b.onclick=()=>{amode=b.dataset.am;drawAuth()});
  f.querySelectorAll("[data-at]").forEach(b=>b.onclick=()=>{aType=b.dataset.at;drawAuth()});
  $("#aform").onsubmit=e=>{e.preventDefault();if(!validate($("#aform")))return;
-  f.innerHTML=`<div class="done"><div class="ok">${I("check")}</div><h2>${amode=="in"?"Giriş başarılı (örnek)":"Hesabın oluşturuldu (örnek)"}</h2><p>Sunum sürümünde gerçek hesap açılmaz. Sistem kurulunca bu ekran hesabına yönlendirecek.</p><a class="btn" href="#ana-sayfa">Ana sayfaya dön</a></div>`}};
+  f.innerHTML=`<div class="okbox"><div class="ok">${I("check")}</div><h2>${amode=="in"?"Giriş başarılı (örnek)":"Hesabın oluşturuldu (örnek)"}</h2><p>Sunum sürümünde gerçek hesap açılmaz. Sistem kurulunca bu ekran hesabına yönlendirecek.</p><a class="btn" href="#ana-sayfa">Ana sayfaya dön</a></div>`}};
 const RULES={mail:v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v),pw:v=>v.length>=8,tel:v=>v.replace(/\D/g,"").replace(/^0/,"").length==10,vno:v=>/^\d{10,11}$/.test(v.replace(/\D/g,""))};
 const validate=form=>{let ok=true,first=null;
  form.querySelectorAll(".fld").forEach(w=>{const i=w.querySelector("input,select,textarea");if(!i||w.dataset.opt)return;const v=i.value.trim();const r=RULES[i.id];const good=r?r(v):v!=="";w.classList.toggle("bad",!good);if(!good){ok=false;first=first||i}});
@@ -274,7 +285,7 @@ const viewDealer=()=>`<div class="wrap pg">${crumb([["Bayi başvurusu"]])}<div c
  <label class="fld" data-opt="1"><span>Not (isteğe bağlı)</span><textarea placeholder="Eklemek istedikleriniz"></textarea></label>
  <label class="cb"><input type="checkbox" id="kvkk"><span><a href="#" class="demo">KVKK aydınlatma metnini</a> okudum, bilgilerimin başvuru için işlenmesini kabul ediyorum.</span></label>
  <button class="btn full">Başvuruyu gönder</button><p class="small">Bu bir sunum örneğidir, form bilgileri hiçbir yere gönderilmez.</p></form></div></div>`;
-const bindDealer=()=>{$("#bf").onsubmit=e=>{e.preventDefault();if(!validate($("#bf")))return;$("#bf").innerHTML=`<div class="done"><div class="ok">${I("check")}</div><h2>Başvurun alındı (örnek)</h2><p>Gerçek sistemde ekibimiz 1 iş günü içinde seni arayacak ve iskonto grubunu bildirecek. Sunum sürümünde bilgiler gönderilmedi.</p><a class="btn" href="#ana-sayfa">Ana sayfaya dön</a></div>`;scrollTo({top:0,behavior:"smooth"})}};
+const bindDealer=()=>{$("#bf").onsubmit=e=>{e.preventDefault();if(!validate($("#bf")))return;$("#bf").innerHTML=`<div class="okbox"><div class="ok">${I("check")}</div><h2>Başvurun alındı (örnek)</h2><p>Gerçek sistemde ekibimiz 1 iş günü içinde seni arayacak ve iskonto grubunu bildirecek. Sunum sürümünde bilgiler gönderilmedi.</p><a class="btn" href="#ana-sayfa">Ana sayfaya dön</a></div>`;scrollTo({top:0,behavior:"smooth"})}};
 
 /* ---------- router ---------- */
 const VIEWS={parcalar:[viewList,bindList],sepet:[viewCart,bindCart],giris:[viewAuth,drawAuth],favoriler:[viewFav,()=>{}],"bayi-basvuru":[viewDealer,bindDealer]};
@@ -300,13 +311,13 @@ $("#tbHome").onclick=()=>{location.hash="ana-sayfa";scrollTo({top:0,behavior:"sm
 $("#tbCar").onclick=()=>{pendingFinder=true;if(location.hash=="#ana-sayfa"||!location.hash){render()}else location.hash="ana-sayfa"};
 $("#tbFav").onclick=()=>location.hash="favoriler";$("#tbCart").onclick=()=>location.hash="sepet";
 $("#brandNav").addEventListener("click",e=>{const b=e.target.closest("[data-nb]");if(!b)return;wallB=b.dataset.nb;drawWall();if(location.hash.slice(1) in VIEWS||location.hash.startsWith("#urun-"))location.hash="araclar";else $("#araclar").scrollIntoView({behavior:"smooth"})});
-$("#srch").onsubmit=e=>{e.preventDefault();const v=$("#q").value.trim();if(!v){$("#q").focus();return}F.q=v;F.cats.clear();if(location.hash=="#parcalar")render();else location.hash="parcalar"};
-$("#dealLink").addEventListener("click",()=>{F.sort="disc"});
+$("#srch").onsubmit=e=>{e.preventDefault();const v=$("#q").value.trim();if(!v){$("#q").focus();return}resetF();F.q=$("#q").value=v;if(location.hash=="#parcalar")render();else location.hash="parcalar"};
 document.addEventListener("click",e=>{
  if(!mega.hidden&&!e.target.closest("#mega"))tgl(false);
- const c=e.target.closest("[data-cat]");if(c){F.cats=new Set([c.dataset.cat]);F.q="";tgl(false);if(location.hash=="#parcalar"){e.preventDefault();render()}}
+ /* parça listesine giden her bağlantı temiz filtreyle başlar, sonra kendi filtresini kurar */
+ const c=e.target.closest('a[href="#parcalar"]');if(c){resetF();if(c.dataset.cat)F.cats.add(c.dataset.cat);if(c.dataset.sub)F.sub=c.dataset.sub;if(c.id=="dealLink"){F.deal=true;F.sort="disc"}tgl(false);if(location.hash=="#parcalar"){e.preventDefault();render();scrollTo(0,0)}}
  const g=e.target.closest("[data-goto=finder]");if(g){pendingFinder=true;if(location.hash=="#ana-sayfa"){e.preventDefault();render()}}
- const a=e.target.closest("[data-a]");if(a){if(a.disabled)return;addCart(a.dataset.a);a.classList.add("done");a.innerHTML=I("check")+"Eklendi";setTimeout(()=>{a.classList.remove("done");a.innerHTML=I("cart")+"Sepete ekle"},1300);return}
+ const a=e.target.closest("[data-a]");if(a){if(a.disabled||!addCart(a.dataset.a))return;a.classList.add("done");a.innerHTML=I("check")+"Eklendi";setTimeout(()=>{a.classList.remove("done");a.innerHTML=I("cart")+"Sepete ekle"},1300);return}
  const f=e.target.closest("[data-f]");if(f){const id=f.dataset.f;const on=!fav.has(id);on?fav.add(id):fav.delete(id);saveFav();$$(`[data-f="${id}"]`).forEach(x=>{x.classList.toggle("on",on);x.setAttribute("aria-pressed",on)});toast(on?"Favorilere eklendi":"Favorilerden çıkarıldı");if(location.hash=="#favoriler")render();return}
  const d=e.target.closest(".demo");if(d){e.preventDefault();toast("Bu bölüm sunum örneğidir, sonraki aşamada çalışacak.")}});
 document.addEventListener("keydown",e=>{if(e.key=="Escape"){tgl(false);const fl=$("#flt");if(fl&&fl.classList.contains("open")){fl.classList.remove("open");$("#ov").classList.remove("on")}}});
