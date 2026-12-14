@@ -79,7 +79,7 @@ const addCart=(id,q=1)=>{const x=cart.find(x=>x.id==id),p=byId(id),had=x?x.q:0,n
 const stockTxt=s=>s==0?['o',"Stokta yok"]:s<5?['l',`Son ${s} adet`]:['',"Stokta"];
 const fitLine=p=>{const f=fits(p);return f===null?`<span class="fit">${esc(p.all?"Çoğu binek araca uyar":fitText(p))}</span>`:f?`<span class="fit y">${I("check")}${esc(car.brand+" "+car.model)} aracına uyar</span>`:`<span class="fit n">${I("x")}${esc(car.model+" "+car.eng)} aracına uymaz</span>`};
 const fitText=p=>{const by={};(p.fit||[]).forEach(m=>{const b=brandOf(m);(by[b]=by[b]||[]).push(m)});return Object.entries(by).map(([b,ms])=>`${b} ${ms.slice(0,3).join(", ")}${ms.length>3?"…":""}`).join("; ")};
-const card=p=>{const st=stockTxt(p.s);return `<article class="p"><div class="pi">${p.b?`<span class="bdg ${p.b[1]}">${p.b[0]}</span>`:""}<button class="fav${fav.has(p.id)?" on":""}" data-f="${p.id}" aria-label="Favorilere ekle" aria-pressed="${fav.has(p.id)}">${I("heart")}</button><a class="lk" href="#urun-${p.id}" tabindex="-1" style="display:contents"><img src="img/${p.img}.webp" alt="${esc(p.n)}" loading="lazy"></a></div>
+const card=p=>{const st=stockTxt(p.s);return `<article class="p"><div class="pi">${p.b?`<span class="bdg ${p.b[1]}">${p.b[0]}</span>`:""}<button class="fav${fav.has(p.id)?" on":""}" data-f="${p.id}" aria-label="Favorilere ekle" aria-pressed="${fav.has(p.id)}">${I("heart")}</button><a class="lk" href="#urun-${p.id}" tabindex="-1" style="display:contents"><img src="img/${p.img}.webp" alt="${esc(p.n)}" width="210" height="114" loading="lazy"></a></div>
  <div class="pb"><span class="mk2">${esc(p.mk)}</span><a class="lk" href="#urun-${p.id}"><h3>${esc(p.n)}</h3></a><span class="oem">OEM ${esc(p.oem)}</span>${fitLine(p)}<span class="st2 ${st[0]}">${st[1]}</span>
  <div class="pr"><strong>${tl(p.p)}</strong>${p.o?`<s>${tl(p.o)}</s><em>−%${Math.round((1-p.p/p.o)*100)}</em>`:""}</div>
  <button class="btn add" data-a="${p.id}" ${p.s==0?"disabled":""}>${p.s==0?"Stokta yok":I("cart")+"Sepete ekle"}</button></div></article>`};
@@ -87,28 +87,23 @@ const crumb=a=>`<nav class="crumb" aria-label="Konum"><a href="#ana-sayfa">Ana s
 const carSmall=()=>{if(!car)return"";const m=CARS[car.brand].find(x=>x[0]==car.model);return m?carSVG(m[2],m[3]):""};
 
 /* ---------- home ---------- */
-/* catalogue plate: redraws the side elevation for the chosen model and plots it in */
-let plateKey="";
-const drawPlate=()=>{const el=$("#plate");if(!el)return;let b=sB.value,m=sM.value;if(!(b&&m)&&car){b=car.brand;m=car.model}
- const row=b&&m&&CARS[b]?CARS[b].find(x=>x[0]==m):null;const t=row?row[2]:"sedan",paint=row?row[3]:"white",key=t+paint;
- if(key==plateKey)return;plateKey=key;el.innerHTML=plateSVG(t,paint);
- $("#legend").innerHTML=PLATE_CALLOUTS.map((c,i)=>`<li><a href="#parcalar" data-cat="${c[0]}"><span>${i+1}</span>${c[0]}</a></li>`).join("");
- if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
- el.querySelectorAll(".car .ln,.gl").forEach((p,i)=>{let L=0;try{L=p.getTotalLength()}catch(e){}if(!L)return;p.style.strokeDasharray=L;const an=p.animate([{strokeDashoffset:L},{strokeDashoffset:0}],{duration:900,delay:Math.min(i*18,360),easing:"cubic-bezier(0.23,1,0.32,1)",fill:"backwards"});an.onfinish=()=>{p.style.strokeDasharray=""}});
- el.querySelectorAll(".co").forEach((c,i)=>c.animate([{opacity:0,transform:"translateY(4px)"},{opacity:1,transform:"none"}],{duration:260,delay:620+i*45,easing:"cubic-bezier(0.23,1,0.32,1)",fill:"backwards"}))};
+/* kategori kutuları; triger için elde fotoğraf olmadığından çizim kullanılır */
+const CATIMG={"Fren sistemi":"c-fren","Filtreler":"c-filtre","Süspansiyon":"c-susp","Motor grubu":"c-motor","Debriyaj":"c-sanziman","Elektrik":"c-elek","Aydınlatma":"c-far","Kaporta":"c-kaporta","Yağ ve bakım":"c-bakim"};
+const BELT=`<svg class="belt" viewBox="0 0 150 100" aria-hidden="true"><defs><radialGradient id="bp" cx=".35" cy=".3"><stop offset="0" stop-color="#f2f4f5"/><stop offset=".55" stop-color="#a8b0b6"/><stop offset="1" stop-color="#5d666d"/></radialGradient></defs><path id="bt" d="M41 17A31 31 0 1 0 48 78L112 91A20 20 0 0 0 118 51Z" fill="none" stroke="#1a2026" stroke-width="9" stroke-linejoin="round"/><path d="M41 17A31 31 0 1 0 48 78L112 91A20 20 0 0 0 118 51Z" fill="none" stroke="#4b555d" stroke-width="3" stroke-dasharray="2.4 2.6"/><circle cx="41" cy="48" r="26" fill="url(#bp)" stroke="#59636a"/><circle cx="41" cy="48" r="17" fill="none" stroke="#6a747b" stroke-width="5" stroke-dasharray="11 6.8"/><circle cx="41" cy="48" r="6" fill="#3a444c"/><circle cx="115" cy="71" r="15" fill="url(#bp)" stroke="#59636a"/><circle cx="115" cy="71" r="5" fill="#3a444c"/></svg>`;
+$("#cats").innerHTML=CATS.map(c=>`<a class="cat" href="#parcalar" data-cat="${c}"><span class="cp">${CATIMG[c]?`<img src="img/${CATIMG[c]}.webp" alt="" width="136" height="84">`:BELT}</span><b>${c}</b><small>${SUB[c].slice(0,3).join(", ")}</small></a>`).join("");
 
 $("#brandNav").innerHTML=BR.map(b=>`<button class="bl" data-nb="${b}">${b}</button>`).join("");
 $("#megaIn").innerHTML=CATS.map(c=>`<div><h4><a href="#parcalar" data-cat="${c}">${c}</a></h4><ul>${SUB[c].map(x=>`<li><a href="#parcalar" data-cat="${c}" data-sub="${x}">${x}</a></li>`).join("")}</ul></div>`).join("");
 let wallB=car?car.brand:BR[0];
 const drawWall=()=>{const list=CARS[wallB];
- $("#btabs").innerHTML=BR.map(b=>`<button role="tab" aria-selected="${b==wallB}" class="${b==wallB?"on":""}" data-wb="${b}">${b.toLocaleUpperCase("en")}</button>`).join("");
+ $("#btabs").innerHTML=BR.map(b=>`<button role="tab" aria-selected="${b==wallB}" class="${b==wallB?"on":""}" data-wb="${b}">${b}</button>`).join("");
  $("#wName").textContent=wallB;$("#wCount").textContent=list.length+" model";
  $("#models").innerHTML=list.map((m,i)=>`<button class="mdl${car&&car.brand==wallB&&car.model==m[0]?" on":""}" style="--i:${i}" data-mb="${wallB}" data-mm="${esc(m[0])}">${carSVG(m[2],m[3])}<b>${esc(m[0])}</b><small>${m[1]}</small></button>`).join("");drawStage()};
 const drawStage=(mm)=>{const st=$("#stage");if(!st)return;const list=CARS[wallB];const pick=mm||(sB.value==wallB&&sM.value)||(car&&car.brand==wallB&&car.model)||list[0][0];const m=list.find(x=>x[0]==pick)||list[0];
  st.innerHTML=`<div class="sr-car" key="${esc(m[0])}">${carSVG(m[2],m[3])}</div><div class="sr-name"><b>${esc(wallB)} ${esc(m[0])}</b><span>${m[1]}</span></div>`};
 const sB=$("#sB"),sM=$("#sM"),sE=$("#sE"),go=$("#goBtn");
 const opts=(el,a,ph)=>{el.innerHTML=`<option value="">${ph}</option>`+a.map(v=>`<option value="${esc(v[0])}">${esc(v[1])}</option>`).join("");el.disabled=!a.length};
-const step=()=>{drawPlate();const n=!sB.value?0:!sM.value?1:!sE.value?2:3;$$(".st").forEach((s,i)=>{s.classList.toggle("now",i==n);s.classList.toggle("done",i<n)});go.disabled=n<3;$("#goT").textContent=["Önce marka seçin","Şimdi modeli seçin","Son olarak motoru seçin","Uyumlu parçaları göster"][n]};
+const step=()=>{const n=!sB.value?0:!sM.value?1:!sE.value?2:3;$$(".st").forEach((s,i)=>{s.classList.toggle("now",i==n);s.classList.toggle("done",i<n)});go.disabled=n<3;$("#goT").textContent=["Önce marka seçin","Şimdi modeli seçin","Son olarak motoru seçin","Uyumlu parçaları göster"][n]};
 const setBrand=b=>{sB.value=b;opts(sM,b?CARS[b].map(m=>[m[0],`${m[0]} (${m[1]})`]):[],"Model seçin");opts(sE,[],"Motor seçin");step()};
 const setModel=m=>{sM.value=m;opts(sE,m?ENG[sB.value].map(e=>[e,e]):[],"Motor seçin");step()};
 opts(sB,BR.map(b=>[b,b]),"Marka seçin");setBrand("");sB.disabled=false;

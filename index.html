@@ -5,18 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Boğaziçi Yedek Parça</title>
 <meta name="description" content="Opel, Chevrolet, Volkswagen, Audi, Skoda, Seat, Peugeot ve Citroën için orijinal ve muadil yedek parça. Aracını seç, uyan parçayı bul.">
-<meta name="theme-color" content="#14212B">
+<meta name="theme-color" content="#10181F">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..112,400..800&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="site.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs">
 <symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></g></symbol>
 <symbol id="i-user" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.2-3.8 4.1-5.5 7.5-5.5s6.3 1.7 7.5 5.5"/></g></symbol>
-<symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 7.3a4.2 4.2 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 7.3a4.2 4.2 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
 <symbol id="i-cart" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2.2l2.3 10.6h10.8L20.8 7.8H6.3"/><circle cx="9.3" cy="19.5" r="1.4"/><circle cx="17.6" cy="19.5" r="1.4"/></g></symbol>
 <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
 <symbol id="i-car" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3.5 15.5v-3.2l1.8-.8 2.4-4h8.8l2.9 4 1.6.6v3.4z"/><circle cx="7.6" cy="16.2" r="1.9" fill="#fff"/><circle cx="16.4" cy="16.2" r="1.9" fill="#fff"/></g></symbol>
@@ -73,20 +72,20 @@
 <main>
 <div id="home">
 <section class="hero">
+  <div class="hero-pic"><img src="img/hero.webp" alt="" width="1016" height="280" fetchpriority="high"></div>
   <div class="wrap hero-g">
     <div class="hero-t">
       <h1>Aracına uyan yedek parça, sekiz markada.</h1>
-      <p class="lead">Opel, Chevrolet, Volkswagen, Audi, Skoda, Seat, Peugeot ve Citroën. Aracını seç, çizimdeki numaradan parça grubuna geç.</p>
-      <div class="sheet" id="sheet"><div id="plate"></div><ol class="legend" id="legend"></ol></div>
+      <p class="lead">Aracını seç, orijinal ve muadil parçalardan sadece ona uyanları gör.</p>
     </div>
 
     <div class="finder" id="finder">
-      <div class="fb-h"><h2 id="fTitle">Parça bul</h2><p class="sub" id="fSub">Üç adımda aracını tanımla.</p></div>
+      <div class="fb-h"><h2 id="fTitle">Parça bul</h2>
       <div class="tabs" role="tablist">
         <button class="on" data-p="arac" role="tab" aria-selected="true">Araca göre</button>
         <button data-p="oem" role="tab" aria-selected="false">OEM numarası</button>
         <button data-p="vin" role="tab" aria-selected="false">Şasi no</button>
-      </div>
+      </div></div>
       <div class="pane" id="p-arac">
         <div class="steps">
           <label class="st"><span><em>1</em>Marka</span><select class="sel" id="sB"></select></label>
@@ -111,8 +110,13 @@
   </div>
 </section>
 
-<section class="sec" id="araclar"><div class="wrap">
-  <div class="sh"><h2>Modelini resimden bul</h2><p>Markayı seç, modeline dokun. Marka ve model parça bulucuya yazılır.</p></div>
+<section class="sec" id="kategoriler"><div class="wrap">
+  <div class="sh"><h2>Hangi parçayı arıyorsun?</h2></div>
+  <div class="cats" id="cats"></div>
+</div></section>
+
+<section class="sec alt" id="araclar"><div class="wrap">
+  <div class="sh"><h2>Modelini seç</h2><p>Markayı seç, modeline dokun. Marka ve model parça bulucuya yazılır.</p></div>
   <div class="wall">
     <div class="btabs" id="btabs" role="tablist" aria-label="Marka"></div>
     <div class="wh"><h3 id="wName"></h3><span id="wCount"></span></div>
@@ -128,17 +132,17 @@
 </div></section>
 
 <section class="assure" aria-label="Alışveriş koşulları"><div class="wrap">
-  <p><b>Aynı gün kargo</b>14:00'e kadar verilen siparişler</p>
-  <p><b>14 gün iade</b>Takılmamış, kutusu açılmamış parça</p>
-  <p><b>Faturalı ve garantili</b>Orijinal ve muadil, ikisi de</p>
-  <p><b>Parça danışmanı</b>0850 333 06 06, hafta içi 09–18</p>
+  <p><svg class="ic" aria-hidden="true"><use href="#i-truck"/></svg><b>Aynı gün kargo</b><span>14:00'e kadar verilen siparişler</span></p>
+  <p><svg class="ic" aria-hidden="true"><use href="#i-return"/></svg><b>14 gün iade</b><span>Takılmamış, kutusu açılmamış parça</span></p>
+  <p><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg><b>Faturalı ve garantili</b><span>Orijinal ve muadil, ikisi de</span></p>
+  <p><svg class="ic" aria-hidden="true"><use href="#i-head"/></svg><b>Parça danışmanı</b><span>0850 333 06 06, hafta içi 09–18</span></p>
 </div></section>
 
-<section class="sec" id="bayi"><div class="wrap">
+<section class="sec b2bs" id="bayi"><div class="wrap">
   <div class="b2b">
     <div><h2>Servis ve parçacılara toptan fiyat</h2>
       <p>Bayi hesabıyla iskontolu fiyatı görürsün. OEM numaralarını alt alta yapıştırırsın, stoktakiler tek seferde sepete gider.</p>
-      <div class="bt"><a class="btn go" href="#bayi-basvuru">Bayi başvurusu yap</a><a class="btn o" href="#giris">Bayi girişi</a></div></div>
+      <div class="bt"><a class="btn" href="#bayi-basvuru">Bayi başvurusu yap</a><a class="btn o" href="#giris">Bayi girişi</a></div></div>
     <div class="bulk" aria-label="Toplu sipariş ekranı örneği">
       <div class="bulk-h"><b>Toplu sipariş</b><span>4 satır</span></div>
       <ol>

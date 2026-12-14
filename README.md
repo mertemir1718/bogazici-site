@@ -6,7 +6,7 @@ Sunum (demo) sürümü. Ödeme, üyelik ve formlar çalışmaz; ürünler ve uyu
 - index.html – sayfa iskeleti (ana sayfa)
 - site.css – bütün tasarım
 - app.js – ürün ve araç verisi, sayfalar (parça listesi, ürün, sepet, giriş, favoriler, bayi başvurusu)
-- cars.js – araç çizimleri ve ana sayfadaki numaralı katalog çizimi
+- cars.js – araç çizimleri
 - img/ – geçici ürün görselleri (firmadan gelecek fotoğraflarla değişecek)
 
 ## Claude Code'da devam ederken
