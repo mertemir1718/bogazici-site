@@ -52,7 +52,7 @@
 <symbol id="i-fb" viewBox="0 0 24 24"><path d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.6-1.5h1.6V4.4a20 20 0 0 0-2.4-.1c-2.4 0-4 1.4-4 4v2.2H7.7v3h2.6V21z" fill="currentColor"/></symbol>
 <symbol id="i-yt" viewBox="0 0 24 24"><path d="M21 8.2a2.6 2.6 0 0 0-1.8-1.8C17.6 6 12 6 12 6s-5.6 0-7.2.4A2.6 2.6 0 0 0 3 8.2 27 27 0 0 0 2.6 12 27 27 0 0 0 3 15.8a2.6 2.6 0 0 0 1.8 1.8C6.4 18 12 18 12 18s5.6 0 7.2-.4a2.6 2.6 0 0 0 1.8-1.8 27 27 0 0 0 .4-3.8 27 27 0 0 0-.4-3.8zM10.2 14.6V9.4l4.6 2.6z" fill="currentColor"/></symbol>
 <symbol id="i-in" viewBox="0 0 24 24"><path d="M6.9 9.3H4V20h2.9zM5.4 4.2a1.7 1.7 0 1 0 0 3.4 1.7 1.7 0 0 0 0-3.4zM20 13.9c0-3.1-1.6-4.8-4.1-4.8a3.6 3.6 0 0 0-3.2 1.7V9.3H9.9V20h2.9v-5.6c0-1.6.7-2.6 2-2.6s1.9.9 1.9 2.6V20H20z" fill="currentColor"/></symbol>
-<symbol id="mark" viewBox="0 0 40 40"><path d="M20 2.5l15.2 8.75v17.5L20 37.5 4.8 28.75v-17.5z" fill="currentColor"/><circle cx="20" cy="20" r="10.2" fill="var(--paper,#EEF1EE)"/><path d="M16.2 13.6h4.6c2.3 0 3.6 1.1 3.6 2.9 0 1.2-.6 2-1.7 2.4 1.4.3 2.3 1.3 2.3 2.8 0 2-1.5 3.2-3.9 3.2h-4.9zm2.6 2.1v2.6h1.7c.9 0 1.4-.5 1.4-1.3s-.5-1.3-1.4-1.3zm0 4.5v2.8h2c1 0 1.6-.5 1.6-1.4s-.6-1.4-1.6-1.4z" fill="currentColor"/></symbol>
+<symbol id="mark" viewBox="48 40 309 400"><path fill="#183E87" d="M48 80H82C106 80 117 94 117 124V152C117 188 106 204.500 80 204.500H48ZM48 271.500H84C113 271.500 124 287 124 320V376C124 403 114 416 92 416H48ZM163.500 40.500H240C222 60 215 88 215 124V366C215 396 219 420 229.500 439.500H179C190 420 194 398 194 366V326C194 278 180 246 144.500 232.500C174 218 187 190 187 152V124C187 88 181 60 163.500 40.500Z"/><path fill="#0E70B7" d="M285 116C285 88 297 74.500 321 74.500S357 88 357 116V380C357 407 345 421 321 421S285 407 285 380Z"/></symbol>
 </defs></svg>
 
 <a class="skip" href="#icerik">İçeriğe geç</a>
@@ -67,19 +67,15 @@
     <a class="logo" href="#ana-sayfa" aria-label="Boğaziçi Yedek Parça ana sayfa"><svg><use href="#mark"/></svg><span><b>Boğaziçi</b><small>Yedek Parça</small></span></a>
     <form class="search" id="srch" role="search"><svg class="ic"><use href="#i-search"/></svg><input id="q" placeholder="Parça adı ya da OEM numarası" aria-label="Parça ara"><button class="btn">Ara</button></form>
     <div class="acts">
-      <a class="act" href="#giris"><svg class="ic"><use href="#i-user"/></svg><span class="tx">Giriş yap</span></a>
+      <a class="act" href="#hakkimizda" aria-label="Hakkımızda"><svg class="ic"><use href="#i-info"/></svg><span class="tx">Hakkımızda</span></a>
+      <a class="act" href="#giris" aria-label="Giriş yap"><svg class="ic"><use href="#i-user"/></svg><span class="tx">Giriş yap</span></a>
       <a class="act" href="#favoriler" aria-label="Favorilerim"><svg class="ic"><use href="#i-heart"/></svg><i class="cnt" id="fN" hidden>0</i></a>
-      <a class="act" href="#sepet"><svg class="ic"><use href="#i-cart"/></svg><i class="cnt" id="cN" hidden>0</i><span class="tx" id="cT">0 ürün</span></a>
+      <a class="act" href="#sepet" aria-label="Sepetim"><svg class="ic"><use href="#i-cart"/></svg><i class="cnt" id="cN" hidden>0</i><span class="tx" id="cT">0 ürün</span></a>
     </div>
   </div>
 </header>
-<nav class="bn" aria-label="Markalar ve kategoriler">
-  <div class="wrap">
-    <button class="allc" id="megaBtn" aria-expanded="false"><svg class="ic"><use href="#i-menu"/></svg>Kategoriler</button>
-    <span id="brandNav" class="bl-row"></span>
-    <a href="#parcalar" class="deal" id="dealLink">İndirimdekiler</a>
-  </div>
-  <div class="mega" id="mega" hidden><div class="wrap" id="megaIn"></div></div>
+<nav class="bn" aria-label="Markalar">
+  <div class="wrap" id="brandNav"></div>
 </nav>
 
 <main id="icerik" tabindex="-1">
@@ -128,6 +124,13 @@
   <div class="cats" id="cats"></div>
 </div></section>
 
+<section class="sec" id="urunler"><div class="wrap">
+  <div class="sh"><h2>Bu hafta çok satanlar</h2>
+    <div class="ptabs" id="ptabs" role="group" aria-label="Ürün grubu"><button class="on" aria-pressed="true" data-g="c">Çok satanlar</button><button aria-pressed="false" data-g="k">İndirimdekiler</button></div></div>
+  <div class="prods" id="prods"></div>
+  <a href="#parcalar" class="more">Bütün parçaları listele</a>
+</div></section>
+
 <section class="sec alt" id="araclar"><div class="wrap">
   <div class="sh"><h2>Modelini seç</h2><p>Markayı seç, modeline dokun. Marka ve model parça bulucuya yazılır.</p></div>
   <div class="wall">
@@ -135,13 +138,6 @@
     <div class="wh"><h3 id="wName"></h3><span id="wCount"></span></div>
     <div class="models" id="models"></div>
   </div>
-</div></section>
-
-<section class="sec" id="urunler"><div class="wrap">
-  <div class="sh"><h2>Bu hafta çok satanlar</h2>
-    <div class="ptabs" id="ptabs" role="group" aria-label="Ürün grubu"><button class="on" aria-pressed="true" data-g="c">Çok satanlar</button><button aria-pressed="false" data-g="k">İndirimdekiler</button></div></div>
-  <div class="prods" id="prods"></div>
-  <a href="#parcalar" class="more">Bütün parçaları listele</a>
 </div></section>
 
 <section class="assure" aria-label="Alışveriş koşulları"><div class="wrap">
@@ -179,7 +175,7 @@
       <div class="soc"><a href="#" class="demo" aria-label="Instagram"><svg class="ic"><use href="#i-ig"/></svg></a><a href="#" class="demo" aria-label="Facebook"><svg class="ic"><use href="#i-fb"/></svg></a><a href="#" class="demo" aria-label="YouTube"><svg class="ic"><use href="#i-yt"/></svg></a><a href="#" class="demo" aria-label="LinkedIn"><svg class="ic"><use href="#i-in"/></svg></a></div>
       <div class="con"><span><svg class="ic"><use href="#i-phone"/></svg><a href="tel:+908503330606">0850 333 06 06</a></span><span><svg class="ic"><use href="#i-mail"/></svg><a href="mailto:destek@bogaziciyedekparca.com">destek@bogaziciyedekparca.com</a></span><span><svg class="ic"><use href="#i-pin"/></svg>İstanbul, Türkiye</span></div>
     </div>
-    <div><h2>Kurumsal</h2><ul><li><a href="#" class="demo">Hakkımızda</a></li><li><a href="#" class="demo">İletişim</a></li><li><a href="#" class="demo">Kariyer</a></li><li><a href="#bayi-basvuru">Bayi başvurusu</a></li></ul></div>
+    <div><h2>Kurumsal</h2><ul><li><a href="#hakkimizda">Hakkımızda</a></li><li><a href="#hakkimizda">İletişim</a></li><li><a href="#" class="demo">Kariyer</a></li><li><a href="#bayi-basvuru">Bayi başvurusu</a></li></ul></div>
     <div><h2>Müşteri hizmetleri</h2><ul><li><a href="#" class="demo">Sıkça sorulan sorular</a></li><li><a href="#" class="demo">İade ve değişim</a></li><li><a href="#" class="demo">Garanti koşulları</a></li><li><a href="#" class="demo">Teslimat bilgileri</a></li></ul></div>
     <div><h2>Hesabım</h2><ul><li><a href="#giris">Üye ol</a></li><li><a href="#giris">Giriş yap</a></li><li><a href="#" class="demo">Sipariş takibi</a></li><li><a href="#favoriler">Favorilerim</a></li></ul></div>
   </div>

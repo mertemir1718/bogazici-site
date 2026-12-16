@@ -93,7 +93,6 @@ const BELT=`<svg class="belt" viewBox="0 0 150 100" aria-hidden="true"><defs><ra
 $("#cats").innerHTML=CATS.map(c=>`<a class="cat" href="#parcalar" data-cat="${c}"><span class="cp">${CATIMG[c]?`<img src="img/${CATIMG[c]}.webp" alt="" width="136" height="84">`:BELT}</span><b>${c}</b><small>${SUB[c].slice(0,3).join(", ")}</small></a>`).join("");
 
 $("#brandNav").innerHTML=BR.map(b=>`<button class="bl" data-nb="${b}">${b}</button>`).join("");
-$("#megaIn").innerHTML=CATS.map(c=>`<div><h2><a href="#parcalar" data-cat="${c}">${c}</a></h2><ul>${SUB[c].map(x=>`<li><a href="#parcalar" data-cat="${c}" data-sub="${x}">${x}</a></li>`).join("")}</ul></div>`).join("");
 let wallB=car?car.brand:BR[0];
 const drawWall=()=>{const list=CARS[wallB];
  $("#btabs").innerHTML=BR.map(b=>`<button aria-pressed="${b==wallB}" class="${b==wallB?"on":""}" data-wb="${b}">${b}</button>`).join("");
@@ -174,8 +173,10 @@ const bindList=()=>{$("#fSort").value=F.sort;drawRes();
 
 /* ---------- product ---------- */
 let qty=1,ptab="fit";
+/* seçili araca uyan diğer parçalar: stoktakiler ve farklı kategoriler önde */
+const carParts=p=>{const seen=new Set([p.c]),a=[],b=[];P.filter(x=>x.id!=p.id&&fits(x)).sort((x,y)=>(y.s>0)-(x.s>0)).forEach(x=>{if(seen.has(x.c))b.push(x);else{seen.add(x.c);a.push(x)}});return [...a,...b].slice(0,5)};
 const viewProduct=p=>{const st=stockTxt(p.s),f=fits(p);qty=1;ptab="fit";
- const sim=P.filter(x=>x.c==p.c&&x.id!=p.id).slice(0,4);
+ const sim=car?carParts(p):P.filter(x=>x.c==p.c&&x.id!=p.id).slice(0,4);
  const fitBox=f===null?`<div class="fitbox q">${I("car")}<span><b>Aracınıza uyuyor mu?</b>Aracınızı seçin, hemen kontrol edelim.</span><a href="#ana-sayfa" data-goto="finder">Araç seç</a></div>`
   :f?`<div class="fitbox y">${I("check")}<span><b>${esc(car.brand+" "+car.model)} aracınıza uygun</b>${esc(car.eng)} · ${yearsOf(car.brand,car.model)}</span></div>`
   :`<div class="fitbox n">${I("alert")}<span><b>${esc(car.brand+" "+car.model+" "+car.eng)} aracınıza uygun değil</b>Uyumlu araçlar listesine bakın ya da benzer parçalara geçin.</span><a href="#parcalar" data-cat="${esc(p.c)}">Uyanları göster</a></div>`;
@@ -191,7 +192,7 @@ const viewProduct=p=>{const st=stockTxt(p.s),f=fits(p);qty=1;ptab="fit";
    <div class="perks"><div>${I("truck")}<span><b>Saat 14:00'e kadar verilen siparişler</b> aynı gün kargoda</span></div><div>${I("return")}<span><b>14 gün içinde iade</b>, takılmamış ve kutusu açılmamış parçada</span></div><div>${I("shield")}<span><b>Faturalı ve garantili</b> ürün</span></div></div>
   </div></div>
  <div class="dt"><div class="dtabs" role="tablist" aria-label="Ürün bilgileri"><button class="on" role="tab" id="dt-fit" aria-controls="dp" aria-selected="true" data-pt="fit">Uyumlu araçlar</button><button role="tab" id="dt-eq" aria-controls="dp" aria-selected="false" tabindex="-1" data-pt="eq">Muadil kodlar</button><button role="tab" id="dt-sp" aria-controls="dp" aria-selected="false" tabindex="-1" data-pt="sp">Teknik özellikler</button></div><div class="dpane" id="dp" role="tabpanel" aria-labelledby="dt-fit"></div></div>
- ${sim.length?`<div class="sh" style="margin-top:clamp(32px,4vw,48px)"><div><h2>Aynı kategoride</h2></div><a class="ghost" href="#parcalar" data-cat="${esc(p.c)}">Tümünü gör${I("right")}</a></div><div class="grid">${sim.map(card).join("")}</div>`:""}</div>`};
+ ${sim.length?`<div class="sh" style="margin-top:clamp(32px,4vw,48px)"><div><h2>${car?`${esc(car.brand+" "+car.model)} aracına uyan diğer parçalar`:"Aynı kategoride"}</h2></div><a class="ghost" href="#parcalar"${car?"":` data-cat="${esc(p.c)}"`}>Tümünü gör${I("right")}</a></div><div class="${car?"prods":"grid"}">${sim.map(card).join("")}</div>`:""}</div>`};
 const drawDP=p=>{let h;
  if(ptab=="fit"){h=p.all?`<p style="margin:0">Bu ürün çoğu binek araçla uyumludur. Emin olmak için ürün özelliklerini aracınızın kullanım kılavuzuyla karşılaştırın ya da bize danışın.</p>`
   :`<div class="scroll"><table class="tbl"><thead><tr><th>Marka</th><th>Model</th><th>Üretim yılı</th><th>Motor</th></tr></thead><tbody>${p.fit.map(m=>{const b=brandOf(m),me=car&&car.model==m&&fits(p);return `<tr class="${me?"me":""}"><td>${b}</td><td>${esc(m)}${me?" · sizin aracınız":""}</td><td class="nw">${yearsOf(b,m)}</td><td class="eng">${p.en?ENG[b].filter(e=>p.en.includes(e)).map(e=>`<span>${esc(e)}</span>`).join(", "):"Tüm motorlar"}</td></tr>`}).join("")}</tbody></table></div><p class="note">Sunum sürümü: model ve motor eşleşmeleri örnektir.</p>`}
@@ -282,8 +283,23 @@ const viewDealer=()=>`<div class="wrap pg">${crumb([["Bayi başvurusu"]])}<div c
  <button class="btn full">Başvuruyu gönder</button><p class="small">Bu bir sunum örneğidir, form bilgileri hiçbir yere gönderilmez.</p></form></div></div>`;
 const bindDealer=()=>{$("#bf").onsubmit=e=>{e.preventDefault();if(!validate($("#bf")))return;$("#bf").innerHTML=`<div class="okbox"><div class="ok">${I("check")}</div><h2>Başvurun alındı (örnek)</h2><p>Gerçek sistemde ekibimiz 1 iş günü içinde seni arayacak ve iskonto grubunu bildirecek. Sunum sürümünde bilgiler gönderilmedi.</p><a class="btn" href="#ana-sayfa">Ana sayfaya dön</a></div>`;scrollTo({top:0,behavior:"smooth"})}};
 
+/* ---------- about + contact ---------- */
+/* FİRMADAN GELECEK: açık adres. Gelince ADRES içine yazılır, sayfada kendiliğinden görünür. */
+const ADRES="";
+const viewAbout=()=>`<div class="wrap pg">${crumb([["Hakkımızda"]])}<div class="about">
+ <div class="ab-t"><h1>Hakkımızda</h1>
+  <p class="ab-l">Boğaziçi Yedek Parça, sekiz marka için orijinal ve muadil yedek parça satar. İstanbul'dan Türkiye'nin her yerine kargo gönderir.</p>
+  <p>${BR.slice(0,-1).join(", ")} ve ${BR[BR.length-1]} araçların parçalarını burada bulursun. Aracını seçtiğinde yalnızca ona uyan parçalar listelenir. Elinde OEM numarası varsa doğrudan onunla da arayabilirsin.</p>
+  <p>Hangi parçanın uyduğundan emin değilsen parça danışmanını ara. Servis ya da parçacıysan toptan fiyat için bayi başvurusu yapabilirsin.</p>
+  <div class="ab-b"><a class="btn big" href="#parcalar">Parçalara göz at</a><a class="ghost" href="#bayi-basvuru">Bayi başvurusu</a></div></div>
+ <section class="ab-c" aria-labelledby="ab-h"><h2 id="ab-h">İletişim</h2><dl>
+  <div>${I("pin")}<dt>Adres</dt><dd>${ADRES?esc(ADRES):'İstanbul, Türkiye<small>Açık adres yakında eklenecek.</small>'}</dd></div>
+  <div>${I("phone")}<dt>Telefon</dt><dd><a href="tel:+908503330606">0850 333 06 06</a></dd></div>
+  <div>${I("mail")}<dt>E-posta</dt><dd><a href="mailto:destek@bogaziciyedekparca.com">destek@bogaziciyedekparca.com</a></dd></div>
+  <div>${I("head")}<dt>Parça danışmanı</dt><dd>Hafta içi 09–18</dd></div></dl></section></div></div>`;
+
 /* ---------- router ---------- */
-const VIEWS={parcalar:[viewList,bindList],sepet:[viewCart,bindCart],giris:[viewAuth,drawAuth],favoriler:[viewFav,()=>{}],"bayi-basvuru":[viewDealer,bindDealer]};
+const VIEWS={parcalar:[viewList,bindList],sepet:[viewCart,bindCart],giris:[viewAuth,drawAuth],favoriler:[viewFav,()=>{}],"bayi-basvuru":[viewDealer,bindDealer],hakkimizda:[viewAbout,()=>{}]};
 const home=$("#home"),view=$("#view");
 let last="";
 const render=()=>{const h=location.hash.slice(1);let v=VIEWS[h],p=null;
@@ -298,19 +314,14 @@ const route=render;let pendingFinder=false;
 window.addEventListener("hashchange",render);
 
 /* ---------- global events ---------- */
-const mega=$("#mega"),mb=$("#megaBtn");
-const tgl=v=>{mega.hidden=!v;mb.setAttribute("aria-expanded",v)};
-mb.onclick=e=>{e.stopPropagation();tgl(mega.hidden)};
-if($("#allCats"))$("#allCats").onclick=e=>{e.stopPropagation();scrollTo({top:0,behavior:"smooth"});tgl(true)};
 $("#tbHome").onclick=()=>{location.hash="ana-sayfa";scrollTo({top:0,behavior:"smooth"})};
 $("#tbCar").onclick=()=>{pendingFinder=true;if(location.hash=="#ana-sayfa"||!location.hash){render()}else location.hash="ana-sayfa"};
 $("#tbFav").onclick=()=>location.hash="favoriler";$("#tbCart").onclick=()=>location.hash="sepet";
 $("#brandNav").addEventListener("click",e=>{const b=e.target.closest("[data-nb]");if(!b)return;wallB=b.dataset.nb;drawWall();if(location.hash.slice(1) in VIEWS||location.hash.startsWith("#urun-"))location.hash="araclar";else $("#araclar").scrollIntoView({behavior:"smooth"})});
 $("#srch").onsubmit=e=>{e.preventDefault();const v=$("#q").value.trim();if(!v){$("#q").focus();return}resetF();F.q=$("#q").value=v;if(location.hash=="#parcalar")render();else location.hash="parcalar"};
 document.addEventListener("click",e=>{
- if(!mega.hidden&&!e.target.closest("#mega"))tgl(false);
  /* parça listesine giden her bağlantı temiz filtreyle başlar, sonra kendi filtresini kurar */
- const c=e.target.closest('a[href="#parcalar"]');if(c){resetF();if(c.dataset.cat)F.cats.add(c.dataset.cat);if(c.dataset.sub)F.sub=c.dataset.sub;if(c.id=="dealLink"){F.deal=true;F.sort="disc"}tgl(false);if(location.hash=="#parcalar"){e.preventDefault();render();scrollTo(0,0)}}
+ const c=e.target.closest('a[href="#parcalar"]');if(c){resetF();if(c.dataset.cat)F.cats.add(c.dataset.cat);if(c.dataset.sub)F.sub=c.dataset.sub;if(location.hash=="#parcalar"){e.preventDefault();render();scrollTo(0,0)}}
  const g=e.target.closest("[data-goto=finder]");if(g){pendingFinder=true;if(location.hash=="#ana-sayfa"){e.preventDefault();render()}}
  const a=e.target.closest("[data-a]");if(a){if(a.disabled||!addCart(a.dataset.a))return;a.classList.add("done");a.innerHTML=I("check")+"Eklendi";setTimeout(()=>{a.classList.remove("done");a.innerHTML=I("cart")+"Sepete ekle"},1300);return}
  const f=e.target.closest("[data-f]");if(f){const id=f.dataset.f;const on=!fav.has(id);on?fav.add(id):fav.delete(id);saveFav();$$(`[data-f="${id}"]`).forEach(x=>{x.classList.toggle("on",on);x.setAttribute("aria-pressed",on)});toast(on?"Favorilere eklendi":"Favorilerden çıkarıldı");if(location.hash=="#favoriler")render();return}
@@ -318,7 +329,7 @@ document.addEventListener("click",e=>{
 $(".skip").onclick=e=>{e.preventDefault();$("#icerik").focus();$("#icerik").scrollIntoView()};
 /* sekmelerde sağ/sol ok tuşları */
 document.addEventListener("keydown",e=>{const tb=e.target.closest&&e.target.closest("[role=tab]");if(!tb||!["ArrowLeft","ArrowRight"].includes(e.key))return;const a=[...tb.parentElement.querySelectorAll("[role=tab]")],n=a[(a.indexOf(tb)+(e.key=="ArrowRight"?1:a.length-1))%a.length];e.preventDefault();n.click();n.focus()});
-document.addEventListener("keydown",e=>{if(e.key=="Escape"){if(!mega.hidden)mb.focus();tgl(false);const fl=$("#flt");if(fl&&fl.classList.contains("open")){fl.classList.remove("open");$("#ov").classList.remove("on")}}});
+document.addEventListener("keydown",e=>{if(e.key=="Escape"){const fl=$("#flt");if(fl&&fl.classList.contains("open")){fl.classList.remove("open");$("#ov").classList.remove("on")}}});
 
 /* ---------- boot ---------- */
 if(car){wallB=car.brand;setBrand(car.brand);setModel(car.model);sE.value=car.eng;step()}
