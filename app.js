@@ -7,7 +7,7 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v)
 $("#defs").insertAdjacentHTML("beforeend",carDefs());
 
 /* ---------- state ---------- */
-let car=store.get("bma-car",null);if(car&&!CARS[car.brand])car=null;
+let car=store.get("bma-car",null);if(car&&!CARS[car.brand]?.some(m=>m[0]==car.model))car=null;
 const maxQ=id=>Math.min(byId(id).s,99);
 let cart=store.get("bma-cart",[]).filter(x=>byId(x.id)&&maxQ(x.id)>0).map(x=>({id:x.id,q:Math.max(1,Math.min(x.q,maxQ(x.id)))}));
 const fav=new Set(store.get("bma-fav",[]).filter(byId));
