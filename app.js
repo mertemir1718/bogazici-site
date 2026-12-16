@@ -157,6 +157,9 @@ const bindProduct=p=>{drawDP(p);
 /* ---------- cart ---------- */
 const SHIP=89.9,FREE=1500;
 const coupon={code:""};
+const hesap=()=>{const n=cart.reduce((a,x)=>a+x.q,0),sub=cart.reduce((a,x)=>a+byId(x.id).p*x.q,0),save=cart.reduce((a,x)=>{const p=byId(x.id);return a+(p.o?(p.o-p.p)*x.q:0)},0);
+ const disc=coupon.code=="BOGAZICI10"?Math.round(sub*.1*100)/100:0,ship=sub-disc>=FREE?0:SHIP,tot=sub-disc+ship,left=Math.max(0,FREE-(sub-disc));
+ return {n,sub,save,disc,ship,tot,left}};
 const viewCart=()=>{
  if(!cart.length)return `<div class="wrap pg">${crumb([["Sepetim"]])}<div class="empty">${I("cart","big")}<h2>Sepetin boş</h2><p>Aracını seç, uyumlu parçaları bul ve sepete ekle.</p><a class="btn" href="#parcalar">Parçalara göz at</a></div></div>`;
  return `<div class="wrap pg">${crumb([["Sepetim"]])}<div class="ptitle"><div><h1>Sepetim</h1><p id="cSub"></p></div></div>
@@ -165,8 +168,7 @@ const drawCart=()=>{if(!cart.length){render();return}
  $("#clist").innerHTML=cart.map(x=>{const p=byId(x.id);return `<div class="ci"><a class="th" href="#urun-${p.id}"><img src="${imgOf(p)}" alt=""></a><div><h2><a href="#urun-${p.id}">${esc(p.n)}</a></h2><span class="oem">OEM ${esc(p.oem)}</span>${car?`<div style="margin-top:6px">${fitLine(p)}</div>`:""}</div>
  <div class="qty s"><button data-cq="${p.id}" data-d="-1" aria-label="Azalt" ${x.q<=1?"disabled":""}>−</button><input value="${x.q}" readonly aria-label="Adet"><button data-cq="${p.id}" data-d="1" aria-label="Artır" ${x.q>=p.s?"disabled":""}>+</button></div>
  <span class="lt">${tl(p.p*x.q)}</span><button class="rm" data-cr="${p.id}" aria-label="Sepetten çıkar">${I("trash")}</button></div>`}).join("");
- const n=cart.reduce((a,x)=>a+x.q,0),sub=cart.reduce((a,x)=>a+byId(x.id).p*x.q,0),save=cart.reduce((a,x)=>{const p=byId(x.id);return a+(p.o?(p.o-p.p)*x.q:0)},0);
- const disc=coupon.code=="BOGAZICI10"?Math.round(sub*.1*100)/100:0,ship=sub-disc>=FREE?0:SHIP,tot=sub-disc+ship,left=Math.max(0,FREE-(sub-disc));
+ const {n,sub,save,disc,ship,tot,left}=hesap();
  $("#cSub").textContent=`${n} ürün`;
  $("#sum").innerHTML=`<h2>Sipariş özeti</h2><div class="srow"><span>Ara toplam</span><span>${tl(sub)}</span></div>${save?`<div class="srow" style="color:var(--ok)"><span>İndirim kazancın</span><span>${tl(save)}</span></div>`:""}${disc?`<div class="srow" style="color:var(--ok)"><span>Kupon (BOGAZICI10)</span><span>−${tl(disc)}</span></div>`:""}<div class="srow"><span>Kargo</span><span>${ship?tl(ship):"Ücretsiz"}</span></div>
  <div class="ship">${left?`Ücretsiz kargo için <b>${tl(left)}</b> daha ekle.`:"Ücretsiz kargo kazandın."}<div class="bar"><i style="width:${Math.min(100,(sub-disc)/FREE*100)}%"></i></div></div>
@@ -175,7 +177,7 @@ const drawCart=()=>{if(!cart.length){render();return}
  <button class="btn" id="checkout" style="width:100%;height:52px;font-size:16px">Siparişi tamamla${I("right")}</button>
  <p class="small">Örnek kupon: BOGAZICI10</p>`;
  $("#cpn").onsubmit=e=>{e.preventDefault();const v=$("#cpI").value.trim().toLocaleUpperCase("tr").replace(/İ/g,"I");if(v=="BOGAZICI10"){coupon.code=v;toast("Kupon uygulandı: %10 indirim");drawCart()}else{toast(v?"Bu kupon kodu geçerli değil.":"Bir kupon kodu yazın.")}};
- $("#checkout").onclick=()=>toast("Ödeme adımı sistem kurulumunda eklenecek. Şu an sipariş alınmıyor.")};
+ $("#checkout").onclick=()=>location.hash="odeme"};
 const bindCart=()=>{if(!cart.length)return;drawCart();
  $("#clist").addEventListener("click",e=>{const q=e.target.closest("[data-cq]"),r=e.target.closest("[data-cr]");
   if(q){const x=cart.find(x=>x.id==q.dataset.cq);x.q=Math.max(1,Math.min(byId(x.id).s,x.q+ +q.dataset.d));saveCart();drawCart()}
@@ -213,6 +215,50 @@ const validate=form=>{let ok=true,first=null;
  if(!ok){first.focus();toast("Eksik ya da hatalı alanları düzeltin.")}return ok};
 document.addEventListener("input",e=>{const w=e.target.closest(".fld.bad");if(w){w.classList.remove("bad");e.target.removeAttribute("aria-invalid")}const c=e.target.closest(".cb.bad");if(c&&e.target.checked)c.classList.remove("bad")});
 
+/* ---------- checkout ---------- */
+const dokum=o=>`<div class="srow"><span>Ara toplam</span><span>${tl(o.ara)}</span></div>${o.kup?`<div class="srow" style="color:var(--ok)"><span>Kupon</span><span>−${tl(o.kup)}</span></div>`:""}<div class="srow"><span>Kargo</span><span>${o.kargo?tl(o.kargo):"Ücretsiz"}</span></div><div class="srow t"><span>Toplam</span><span>${tl(o.top)}</span></div>`;
+const kalem=u=>{const p=byId(u.id);return `<li>${p?`<img src="${imgOf(p)}" alt="">`:"<i></i>"}<span><b>${esc(u.n)}</b><small>${u.q} adet · OEM ${esc(u.oem)}</small></span><em>${tl(u.p*u.q)}</em></li>`};
+const kr=x=>Math.round(x*100)/100;
+const sepetten=()=>{const x=hesap();return {ur:cart.map(x=>{const p=byId(x.id);return {id:p.id,n:p.n,mk:p.mk,oem:p.oem,p:p.p,q:x.q,uy:fits(p)}}),ara:kr(x.sub),kup:kr(x.disc),kargo:x.ship,top:kr(x.tot),arac:car?`${car.brand} ${car.model} ${car.eng}`:""}};
+const viewPay=()=>{if(!cart.length)return viewCart();const o=sepetten();
+ return `<div class="wrap pg">${crumb([["Sepetim","#sepet"],["Ödeme"]])}<div class="ptitle"><div><h1>Teslimat ve ödeme</h1><p>Sunum sürümü: gerçek sipariş oluşmaz, bilgiler yalnızca bu tarayıcıda kalır. Kendi bilgilerin yerine örnek kullan.</p></div></div>
+ <form class="cart" id="pf" novalidate><div>
+ <section class="odk"><div class="odk-h"><h2>Teslimat bilgileri</h2><button type="button" class="lnk" id="ornek">Örnek bilgilerle doldur</button></div>
+ <div class="r2">${fld("ad","Ad","text","","Adını yaz.",'autocomplete="given-name" maxlength="40"')}${fld("soyad","Soyad","text","","Soyadını yaz.",'autocomplete="family-name" maxlength="40"')}</div>
+ <div class="r2">${fld("tel","Cep telefonu","tel","05xx xxx xx xx","10 haneli telefon numarası yaz.",'inputmode="tel" autocomplete="tel" maxlength="20"')}${fld("mail","E-posta","email","ornek@mail.com","Geçerli bir e-posta yaz.",'autocomplete="email" maxlength="80"')}</div>
+ <div class="r2"><label class="fld"><span>İl</span><select id="il" class="sel" aria-describedby="e-il"><option value="">Seç</option>${ILLER.map(x=>`<option>${x}</option>`).join("")}</select><em class="er" id="e-il">İl seç.</em></label>${fld("ilce","İlçe","text","","İlçeyi yaz.",'maxlength="40"')}</div>
+ <label class="fld"><span>Açık adres</span><textarea id="adres" maxlength="300" aria-describedby="e-adres" autocomplete="street-address" placeholder="Mahalle, sokak, bina ve daire no"></textarea><em class="er" id="e-adres">Açık adresi yaz.</em></label>
+ <label class="fld" data-opt="1"><span>Sipariş notu (isteğe bağlı)</span><input id="not" maxlength="200"></label></section>
+ <section class="odk"><h2>Ödeme yöntemi</h2><div class="ody" role="radiogroup" aria-label="Ödeme yöntemi">
+ <label><input type="radio" name="od" value="kart" checked><span><b>Kredi ya da banka kartı</b><small>Güvenli ödeme sayfasında, 3D Secure ile</small></span></label>
+ <label><input type="radio" name="od" value="havale"><span><b>Havale / EFT</b><small>Ödemen hesaba geçince parçan hazırlanır</small></span></label></div></section></div>
+ <aside class="sumc"><h2>Sipariş özeti</h2><ul class="klm">${o.ur.map(kalem).join("")}</ul>${dokum(o)}<p class="kdv">KDV dahil</p>
+ <label class="cb"><input type="checkbox" id="kvkk"><span><a href="#" class="demo">Mesafeli satış sözleşmesini</a> okudum, kabul ediyorum.</span></label>
+ <button class="btn full" id="pb"></button></aside></form>
+ <dialog id="kartD" aria-labelledby="kdH"><h2 id="kdH">Kart ödemesi (örnek)</h2><p>Gerçek sistemde burada anlaşmalı ödeme firmasının güvenli sayfası açılır. Kart bilgisi bu siteye yazılmaz ve saklanmaz.</p>
+ <div class="krt" aria-hidden="true"><span>ÖRNEK KART</span><b>•••• •••• •••• 0000</b><small>AD SOYAD<i>00/00</i></small></div><div class="srow t"><span>Ödenecek</span><span>${tl(o.top)}</span></div>
+ <div class="kd-b"><button type="button" class="ghost" id="kdN">Vazgeç</button><button type="button" class="btn big" id="kdY">Ödemeyi onayla</button></div></dialog></div>`};
+const bindPay=()=>{if(!cart.length)return;const f=$("#pf"),v=id=>$("#"+id).value.trim(),od=()=>f.querySelector("[name=od]:checked").value;
+ const yaz=()=>$("#pb").textContent=od()=="kart"?"Karta geç ve öde":"Siparişi ver";yaz();f.querySelectorAll("[name=od]").forEach(r=>r.onchange=yaz);
+ $("#ornek").onclick=()=>{Object.entries({ad:"Örnek",soyad:"Müşteri",tel:"0500 000 00 00",mail:"ornek@example.com",il:"İstanbul",ilce:"Örnek ilçe",adres:"Örnek Mahallesi, Örnek Sokak No: 1"}).forEach(([k,x])=>$("#"+k).value=x);f.querySelectorAll(".bad").forEach(x=>x.classList.remove("bad"));toast("Örnek bilgiler yazıldı")};
+ const ver=odendi=>{let s;try{s=SIPARIS.ekle({...sepetten(),ad:v("ad")+" "+v("soyad"),tel:v("tel"),mail:v("mail"),il:v("il"),ilce:v("ilce"),adres:v("adres"),not:v("not"),od:od(),odendi})}catch(e){toast("Sipariş kaydedilemedi: tarayıcının alanı dolu.");return}
+  if(s.eksik){P=DEPO.oku();cart=cart.filter(x=>byId(x.id)&&byId(x.id).s>0).map(x=>({id:x.id,q:Math.min(x.q,maxQ(x.id))}));saveCart();toast(`${s.eksik.n} için yeterli stok kalmadı, sepetin güncellendi.`);location.hash="sepet";return}
+  cart=[];coupon.code="";saveCart();location.hash="siparis-"+s.no};
+ $("#kdN").onclick=()=>$("#kartD").close();$("#kdY").onclick=()=>{$("#kartD").close();ver(true)};
+ f.onsubmit=e=>{e.preventDefault();if(!validate(f))return;od()=="kart"?$("#kartD").showModal():ver(false)}};
+/* müşterinin sipariş sayfası */
+const viewOrder=o=>{const ad=["yeni","hazir","kargo","teslim"],n=ad.indexOf(o.d);return `<div class="wrap pg">${crumb([["Sipariş takibi","#siparis-takibi"],[o.no]])}
+ <div class="ptitle"><div><h1>${o.d=="iptal"?"Siparişin iptal edildi":o.d=="yeni"?"Siparişin alındı":o.d=="hazir"?"Siparişin hazırlanıyor":o.d=="kargo"?"Siparişin kargoda":"Siparişin teslim edildi"}</h1><p>Sipariş numaran <b>${o.no}</b> · ${tarih(o.t)}</p></div></div>
+ ${o.d=="iptal"?"":`<ol class="adm">${ad.map((k,i)=>`<li class="${i<=n?"ok":""}" ${i==n?'aria-current="step"':""}>${k=="yeni"?"Alındı":DURUM[k]}</li>`).join("")}</ol>`}
+ <div class="cart"><div>
+ ${o.od=="havale"&&!o.odendi&&o.d!="iptal"?`<section class="odk hv"><h2>Havale bilgileri</h2><p>Siparişin, ödemen hesaba geçince hazırlanır.</p><dl><div><dt>Tutar</dt><dd>${tl(o.top)}</dd></div><div><dt>Açıklamaya yaz</dt><dd>${o.no}</dd></div>${HAVALE.iban?`<div><dt>Hesap sahibi</dt><dd>${esc(HAVALE.ad)}</dd></div><div><dt>${esc(HAVALE.banka)} IBAN</dt><dd>${esc(HAVALE.iban)}</dd></div>`:"<div><dt>Banka ve IBAN</dt><dd>Sunum sürümünde yok, firmadan gelince eklenecek.</dd></div>"}</dl></section>`:""}
+ ${o.takip?`<section class="odk"><h2>Kargo</h2><p style="margin:0">${esc(o.firma)} · Takip no: <b>${esc(o.takip)}</b></p></section>`:""}
+ <section class="odk"><h2>Teslimat</h2><p style="margin:0">${esc(o.ad)}<br>${esc(o.adres)}<br>${esc(o.ilce)} / ${esc(o.il)}<br>${esc(o.tel)}</p></section>
+ <a class="ghost" href="#parcalar">Alışverişe devam et</a></div>
+ <aside class="sumc"><h2>Sipariş özeti</h2><ul class="klm">${o.ur.map(kalem).join("")}</ul>${dokum(o)}<p class="kdv">${o.od=="kart"?"Kartla ödendi (örnek)":o.odendi?"Havale alındı":"Havale bekleniyor"}</p></aside></div></div>`};
+const viewTrack=()=>`<div class="wrap pg">${crumb([["Sipariş takibi"]])}<div class="ptitle"><div><h1>Sipariş takibi</h1><p>Sipariş numaranı ve siparişte yazdığın telefonu gir.</p></div></div><form id="tf" class="odk" style="max-width:520px" novalidate>${fld("sno","Sipariş numarası","text","BM-1001","Sipariş numaranı yaz.",'autocomplete="off"')}${fld("tel","Cep telefonu","tel","05xx xxx xx xx","10 haneli telefon numarası yaz.",'inputmode="tel"')}<button class="btn full">Siparişi bul</button></form></div>`;
+const bindTrack=()=>{$("#tf").onsubmit=e=>{e.preventDefault();if(!validate($("#tf")))return;const r=x=>x.replace(/\D/g,"").replace(/^0/,""),o=SIPARIS.bul("BM-"+$("#sno").value.replace(/\D/g,""));if(o&&r(o.tel)==r($("#tel").value))location.hash="siparis-"+o.no;else toast("Bu numara ve telefonla bir sipariş bulunamadı.")}};
+
 /* ---------- about + contact ---------- */
 /* FİRMADAN GELECEK: açık adres. Gelince ADRES içine yazılır, sayfada kendiliğinden görünür. */
 const ADRES="";
@@ -229,11 +275,12 @@ const viewAbout=()=>`<div class="wrap pg">${crumb([["Hakkımızda"]])}<div class
   <div>${I("head")}<dt>Parça danışmanı</dt><dd>Hafta içi 09–18</dd></div></dl></section></div></div>`;
 
 /* ---------- router ---------- */
-const VIEWS={parcalar:[viewList,bindList],sepet:[viewCart,bindCart],giris:[viewAuth,drawAuth],favoriler:[viewFav,()=>{}],hakkimizda:[viewAbout,()=>{}]};
+const VIEWS={parcalar:[viewList,bindList],sepet:[viewCart,bindCart],giris:[viewAuth,drawAuth],favoriler:[viewFav,()=>{}],hakkimizda:[viewAbout,()=>{}],odeme:[viewPay,bindPay],"siparis-takibi":[viewTrack,bindTrack]};
 const home=$("#home"),view=$("#view");
 let last="";
 const render=()=>{const h=location.hash.slice(1);let v=VIEWS[h],p=null;
  if(!v&&h.startsWith("urun-")){p=byId(h.slice(5));if(p)v=[()=>viewProduct(p),()=>bindProduct(p)]}
+ if(!v&&h.startsWith("siparis-")){const o=SIPARIS.bul(h.slice(8));v=o?[()=>viewOrder(o),()=>{}]:VIEWS["siparis-takibi"]}
  $("#ov").classList.remove("on");
  if(v){home.hidden=true;view.hidden=false;view.innerHTML=v[0]();v[1]();if(h!=last)scrollTo(0,0);last=h;document.title=((view.querySelector("h1")||view.querySelector("h2"))?.textContent||"")+" · Boğaziçi Motorlu Araçlar"}
  else{const was=!home.hidden;home.hidden=false;view.hidden=true;view.innerHTML="";drawHome();document.title="Boğaziçi Motorlu Araçlar";
@@ -243,7 +290,7 @@ const render=()=>{const h=location.hash.slice(1);let v=VIEWS[h],p=null;
 const route=render;let pendingFinder=false;
 window.addEventListener("hashchange",render);
 /* yönetim ekranında ürün değişince açık site sayfası yenilenir */
-window.addEventListener("storage",e=>{if(e.key==DEPO.anahtar)location.reload()});
+window.addEventListener("storage",e=>{if(e.key==DEPO.anahtar&&location.hash!="#odeme")location.reload();if(e.key==SIPARIS.anahtar&&location.hash.startsWith("#siparis-BM"))render()});
 
 /* ---------- global events ---------- */
 $("#tbHome").onclick=()=>{location.hash="ana-sayfa";scrollTo({top:0,behavior:"smooth"})};

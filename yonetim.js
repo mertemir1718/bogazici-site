@@ -9,7 +9,7 @@ const sayi=v=>{v=String(v).replace(/[₺\s]/g,"");if(v.includes(","))v=v.replace
 const ana=$("#y"),t=$("#toast");let tm;
 const bildir=m=>{t.textContent=m;t.classList.add("on");clearTimeout(tm);tm=setTimeout(()=>t.classList.remove("on"),3200)};
 const kaydet=yeni=>{try{DEPO.yaz(yeni);P=yeni;return true}catch(e){bildir("Kaydedilemedi: tarayıcının alanı doldu. Birkaç fotoğrafı kaldırıp yeniden dene.");return false}};
-const sor=(b,m,d,f)=>{$("#dlgH").textContent=b;$("#dlgP").textContent=m;$("#dlgY").textContent=d;$("#dlgY").onclick=()=>{$("#dlg").close();f()};$("#dlgN").onclick=()=>$("#dlg").close();$("#dlg").showModal()};
+const sor=(b,m,d,f,mavi)=>{$("#dlgH").textContent=b;$("#dlgP").textContent=m;$("#dlgY").textContent=d;$("#dlgY").className="btn "+(mavi?"ana":"kirm");$("#dlgY").onclick=()=>{$("#dlg").close();f()};$("#dlgN").onclick=()=>$("#dlg").close();$("#dlg").showModal()};
 
 /* ---------- liste ---------- */
 const S={q:"",c:"",d:""};
@@ -30,7 +30,7 @@ const liste=()=>{document.title="Ürünler · Yönetim";
  <select class="sel" id="sd" aria-label="Durum">${[["","Bütün ürünler"],["yok","Stoğu bitenler"],["az","Stoğu azalanlar"],["ind","İndirimdekiler"],["v","Ana sayfadakiler"]].map(x=>`<option value="${x[0]}" ${x[0]==S.d?"selected":""}>${x[1]}</option>`).join("")}</select></div>
  <div class="yl" id="yl"></div><p class="yalt">Fiyatı ve stoğu bu listeden de değiştirebilirsin, kutudan çıkınca kaydedilir. <button class="lnk" id="sif">Örnek ürünlere geri dön</button></p>`;
  satirlar();$("#sq").oninput=e=>{S.q=e.target.value;satirlar()};$("#sc").onchange=e=>{S.c=e.target.value;satirlar()};$("#sd").onchange=e=>{S.d=e.target.value;satirlar()};
- $("#sif").onclick=()=>sor("Örnek ürünlere dönülsün mü?","Bu ekranda eklediğin ve değiştirdiğin her şey silinir. Geri alınamaz.","Evet, dön",()=>{DEPO.sifirla();P=DEPO.oku();S.q=S.c=S.d="";liste();bildir("Örnek ürünler geri geldi")})};
+ $("#sif").onclick=()=>sor("Örnek ürünlere dönülsün mü?","Eklediğin ürünler, yaptığın değişiklikler ve deneme siparişleri silinir. Geri alınamaz.","Evet, dön",()=>{DEPO.sifirla();SIPARIS.yaz([]);rozet();P=DEPO.oku();S.q=S.c=S.d="";liste();bildir("Örnek ürünler geri geldi")})};
 const silSor=id=>{const p=byId(id);if(p)sor("Ürün silinsin mi?",`“${p.n}” siteden kalkar. Geri alınamaz.`,"Sil",()=>{if(kaydet(P.filter(x=>x.id!=id))){bildir("Ürün silindi");if(location.hash.startsWith("#duzenle"))location.hash="liste";else liste()}})};
 ana.addEventListener("click",e=>{const b=e.target.closest("[data-sil]");if(b)silSor(b.dataset.sil)});
 ana.addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target.dataset.h)e.target.blur()});
@@ -89,12 +89,47 @@ const form=eski=>{const p=eski||{n:"",c:"",mk:"",t:"Muadil",oem:"",eq:[],s:"",fi
   ikiz?sor("Bu ürün zaten olabilir",`${ikiz.mk} ${ikiz.n} aynı parça numarasıyla kayıtlı. Yine de kaydedilsin mi?`,"Yine de kaydet",yap):yap()};
  kirliMi=()=>kirli;sayac();motorCiz();aracAc();fotoCiz();onizle()};
 
+/* ---------- siparişler ---------- */
+const G={q:"",d:""};
+const odeme=o=>o.od=="kart"?["Kartla ödendi","ok"]:o.odendi?["Havale geldi","ok"]:o.d=="iptal"?["Havale",""]:["Havale bekleniyor","bek"];
+const rozet=()=>{const n=SIPARIS.oku().filter(o=>o.d=="yeni").length;$("#nSn").hidden=!n;$("#nSn").textContent=n;$("#nSn").setAttribute("aria-label",n+" yeni")};
+const sipSatir=()=>{const A=SIPARIS.oku(),q=G.q.toLocaleLowerCase("tr").replace(/\s/g,""),L=A.filter(o=>(!G.d||o.d==G.d)&&(!q||[o.no,o.ad,o.tel,...o.ur.map(u=>u.oem+u.n)].join("|").toLocaleLowerCase("tr").replace(/\s/g,"").includes(q)));
+ $("#sd2").innerHTML=[["","Hepsi"],...Object.entries(DURUM)].map(([k,v])=>`<button class="${G.d==k?"on":""}" aria-pressed="${G.d==k}" data-gd="${k}">${v} <span>${k?A.filter(o=>o.d==k).length:A.length}</span></button>`).join("");
+ $("#sl").innerHTML=L.length?L.map(o=>{const od=odeme(o),n=o.ur.reduce((a,u)=>a+u.q,0);return `<a class="sr" href="#siparis-${o.no}"><span class="s1"><b>${o.no}</b><small>${tarih(o.t)}</small></span><span class="s2"><b>${esc(o.ad)}</b><small>${esc(o.ilce)} / ${esc(o.il)}</small></span><span class="s3"><b>${esc(o.ur[0].n)}${o.ur.length>1?` ve ${o.ur.length-1} ürün daha`:""}</b><small>${n} adet</small></span><span class="s4"><b>${tl(o.top)}</b><small class="${od[1]}">${od[0]}</small></span><span class="dr ${o.d}">${DURUM[o.d]}</span></a>`}).join("")
+ :`<div class="ybos"><h2>${A.length?"Bu seçime uyan sipariş yok":"Henüz sipariş yok"}</h2><p>${A.length?"Aramayı ya da durumu değiştir.":"Siteden bir deneme siparişi ver ya da örnek siparişleri ekle."}</p>${A.length?"":'<button class="btn ana" id="orn">Örnek siparişleri ekle</button>'}</div>`;
+ if($("#orn"))$("#orn").onclick=ornekler};
+/* sunum için açıkça örnek olan üç sipariş */
+const ornekler=()=>{const u=(id,q,uy)=>{const p=byId(id);return p&&p.s>=q&&{id,n:p.n,mk:p.mk,oem:p.oem,p:p.p,q,uy}};let n=0;
+ [{ad:"Örnek Müşteri 1",il:"Ankara",ilce:"Örnek ilçe",od:"kart",odendi:true,arac:"Opel Astra J 1.6 Benzin",ur:[u("p5",2,true)],g:26},{ad:"Örnek Müşteri 2",il:"İzmir",ilce:"Örnek ilçe",od:"havale",odendi:false,arac:"Volkswagen Golf 7 1.4 TSI",ur:[u("p2",1,true),u("p3",1,true)],g:5},{ad:"Örnek Müşteri 3",il:"İstanbul",ilce:"Örnek ilçe",od:"kart",odendi:true,arac:"Peugeot 308 1.6 HDi",ur:[u("p14",1,true),u("p20",1,false)],g:1}].forEach(({g,...o},i)=>{o.ur=o.ur.filter(Boolean);if(!o.ur.length)return;const ara=Math.round(o.ur.reduce((a,x)=>a+x.p*x.q,0)*100)/100,kargo=ara>=1500?0:89.9;
+  const s=SIPARIS.ekle({...o,tel:"0500 000 00 0"+(i+1),mail:`ornek${i+1}@example.com`,adres:"Örnek Mahallesi, Örnek Sokak No: "+(i+1),not:i==2?"Balatanın uyduğundan emin değilim, arar mısınız?":"",ara,kup:0,kargo,top:Math.round((ara+kargo)*100)/100,t:Date.now()-g*36e5});if(s.no)n++});
+ siparisler();bildir(n+" örnek sipariş eklendi")};
+const siparisler=()=>{document.title="Siparişler · Yönetim";const A=SIPARIS.oku(),y=A.filter(o=>o.d=="yeni").length,b=A.filter(o=>o.od=="havale"&&!o.odendi&&o.d!="iptal").length;
+ ana.innerHTML=`<div class="yt"><div><h1>Siparişler</h1><p>${y?y+" yeni sipariş seni bekliyor.":"Bekleyen yeni sipariş yok."}${b?` ${b} havale bekleniyor.`:""}</p></div></div><div class="sd2" id="sd2" role="group" aria-label="Durum"></div><input class="inp sq2" id="sq2" type="search" placeholder="Sipariş no, müşteri adı ya da telefon ara" aria-label="Sipariş ara" value="${esc(G.q)}"><div class="yl" id="sl"></div>`;
+ sipSatir();rozet();$("#sq2").oninput=e=>{G.q=e.target.value;sipSatir()};$("#sd2").onclick=e=>{const b=e.target.closest("[data-gd]");if(b){G.d=b.dataset.gd;sipSatir();$(`[data-gd="${G.d}"]`).focus()}}};
+const siparis=o=>{document.title=o.no+" · Yönetim";const od=odeme(o),bek=od[1]=="bek";
+ const is=o.d=="yeni"?`<p>Parçaları kontrol et, sonra hazırlamaya başla.</p><button class="btn ana" id="iH">Hazırlamaya başla</button>`:o.d=="hazir"?`<form id="kf" novalidate><p>Paketi kargoya verince bilgileri yaz. Müşteri takip numarasını sipariş sayfasında görür.</p>${alan("firma","Kargo firması","",'maxlength="40"',"","Kargo firmasını yaz.")}${alan("takip","Takip numarası","",'maxlength="40" autocomplete="off"',"","Takip numarasını yaz.")}<button class="btn ana">Kargoya verildi</button></form>`:o.d=="kargo"?`<p>${esc(o.firma)} · Takip no: <b>${esc(o.takip)}</b></p><button class="btn ana" id="iT">Teslim edildi</button>`:o.d=="teslim"?`<p>Bu sipariş tamamlandı. ${esc(o.firma)} · ${esc(o.takip)}</p>`:"<p>Bu sipariş iptal edildi, ürünler stoğa geri eklendi.</p>";
+ ana.innerHTML=`<a class="geri" href="#siparisler">Siparişlere dön</a><div class="yt sb"><div><h1>${o.no}</h1><p>${tarih(o.t)}</p></div><span class="dr ${o.d}">${DURUM[o.d]}</span></div>
+ <div class="sg"><div>${o.not?`<section class="yb nt"><h2>Müşterinin notu</h2><p>${esc(o.not)}</p></section>`:""}
+ <section class="yb"><h2>Ürünler</h2><p>${o.arac?`Müşterinin aracı: <b>${esc(o.arac)}</b>`:"Müşteri sipariş verirken araç seçmemiş."}</p><ul class="su">${o.ur.map(u=>{const p=byId(u.id);return `<li><div class="fo">${p?`<img src="${imgOf(p)}" alt="">`:""}</div><div><b>${esc(u.n)}</b><small>${esc(u.mk)} · ${esc(u.oem)}</small>${u.uy===false?'<em class="uyr">Müşterinin aracına uymuyor, göndermeden önce ara</em>':u.uy?'<em class="uyg">Aracına uyuyor</em>':""}</div><span>${u.q} adet</span><strong>${tl(u.p*u.q)}</strong></li>`}).join("")}</ul>
+ <dl class="tp"><div><dt>Ara toplam</dt><dd>${tl(o.ara)}</dd></div>${o.kup?`<div><dt>Kupon</dt><dd>−${tl(o.kup)}</dd></div>`:""}<div><dt>Kargo</dt><dd>${o.kargo?tl(o.kargo):"Ücretsiz"}</dd></div><div class="t"><dt>Toplam</dt><dd>${tl(o.top)}</dd></div></dl></section>
+ <section class="yb"><h2>Müşteri ve teslimat</h2><dl class="ms"><div><dt>Ad soyad</dt><dd>${esc(o.ad)}</dd></div><div><dt>Telefon</dt><dd><a href="tel:${esc(o.tel.replace(/[^\d+]/g,""))}">${esc(o.tel)}</a></dd></div><div><dt>E-posta</dt><dd>${esc(o.mail)}</dd></div><div><dt>Adres</dt><dd>${esc(o.adres)}, ${esc(o.ilce)} / ${esc(o.il)}</dd></div></dl></section></div>
+ <aside><section class="yb"><h2>Sıradaki adım</h2>${is}</section><section class="yb"><h2>Ödeme</h2><p><span class="od ${od[1]}">${od[0]}</span></p>${bek?`<p>Banka hesabında ${tl(o.top)} tutarını ve açıklamada ${o.no} yazdığını kontrol et.</p><button class="ghost" id="iO">Havale geldi</button>`:""}</section>
+ ${o.d=="yeni"||o.d=="hazir"?'<button class="ghost sil" id="iX">Siparişi iptal et</button>':""}</aside></div>`;
+ const yap=(y,m)=>{SIPARIS.degis(o.no,y);siparis(SIPARIS.bul(o.no));rozet();bildir(m)};
+ if($("#iO"))$("#iO").onclick=()=>yap({odendi:true},"Havale geldi olarak işaretlendi");
+ if($("#iH"))$("#iH").onclick=()=>bek?sor("Havale henüz gelmedi","Ödeme gelmeden hazırlamaya başlamak istiyor musun?","Yine de başla",()=>yap({d:"hazir"},"Sipariş hazırlanıyor"),true):yap({d:"hazir"},"Sipariş hazırlanıyor");
+ if($("#iT"))$("#iT").onclick=()=>yap({d:"teslim"},"Sipariş teslim edildi");
+ if($("#iX"))$("#iX").onclick=()=>sor("Sipariş iptal edilsin mi?",`Ürünler stoğa geri eklenir.${o.odendi?" Müşterinin ödemesini ayrıca iade etmen gerekir.":""} Geri alınamaz.`,"Siparişi iptal et",()=>{SIPARIS.iptal(o.no);siparis(SIPARIS.bul(o.no));rozet();bildir("Sipariş iptal edildi, stok geri eklendi")});
+ if($("#kf")){$("#kf").oninput=e=>e.target.closest(".fld").classList.remove("bad");$("#kf").onsubmit=e=>{e.preventDefault();const b=["firma","takip"].filter(k=>{const z=!$("#"+k).value.trim();$("#w-"+k).classList.toggle("bad",z);return z});if(b.length){$("#"+b[0]).focus();return}const go=()=>yap({d:"kargo",firma:$("#firma")?.value.trim(),takip:$("#takip")?.value.trim()},"Sipariş kargoda");bek?sor("Havale henüz gelmedi","Ödeme gelmeden kargoya vermek istiyor musun?","Yine de kargoya ver",go,true):go()}}};
+
 /* ---------- sayfalar ---------- */
 let kirliMi=()=>false,son="";
-const ciz=()=>{const h=location.hash.slice(1);kirliMi=()=>false;if(h=="yeni")form();else if(h.startsWith("duzenle-")&&byId(h.slice(8)))form(byId(h.slice(8)));else liste();son=location.hash;scrollTo(0,0)};
+const ciz=()=>{const h=location.hash.slice(1);kirliMi=()=>false;if(h=="yeni")form();else if(h.startsWith("duzenle-")&&byId(h.slice(8)))form(byId(h.slice(8)));else if(h=="liste")liste();else if(h.startsWith("siparis-")&&SIPARIS.bul(h.slice(8)))siparis(SIPARIS.bul(h.slice(8)));else siparisler();const u=h=="yeni"||h=="liste"||h.startsWith("duzenle");[["#nU",u],["#nS",!u]].forEach(([s,v])=>v?$(s).setAttribute("aria-current","page"):$(s).removeAttribute("aria-current"));rozet();son=location.hash;scrollTo(0,0)};
 /* kaydedilmemiş formdan çıkarken sorar */
 document.addEventListener("click",e=>{const a=e.target.closest('a[href^="#"]');if(a&&kirliMi()){e.preventDefault();sor("Kaydetmeden çıkılsın mı?","Bu formda yazdıkların kaybolur.","Çık",()=>{kirliMi=()=>false;location.hash=a.getAttribute("href")})}});
 addEventListener("beforeunload",e=>{if(kirliMi())e.preventDefault()});
+/* başka sekmede sipariş gelince ya da stok değişince ekran tazelenir; açık form bozulmaz */
+addEventListener("storage",e=>{if(e.key!=DEPO.anahtar&&e.key!=SIPARIS.anahtar)return;P=DEPO.oku();rozet();const h=location.hash.slice(1),f=document.activeElement;if(h=="yeni"||h.startsWith("duzenle")||$("#dlg").open||(f&&f.matches("#y input")))return;if(h=="liste")satirlar();else if(!h.startsWith("siparis-"))siparisler()});
 addEventListener("hashchange",()=>{if(location.hash!=son)ciz()});
 ciz();
 }

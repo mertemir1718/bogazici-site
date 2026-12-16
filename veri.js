@@ -64,3 +64,20 @@ let P=DEPO.oku();
 const byId=id=>P.find(p=>p.id==id);
 /* kendi fotoğrafı yoksa kategorinin görseli */
 const imgOf=p=>p.foto||`img/${p.img||CATIMG[p.c]||"c-motor"}.webp`;
+
+/* ---------- sipariş deposu (sunum sürümü: yalnızca bu tarayıcıda) ---------- */
+/* FİRMADAN GELECEK: havale bilgileri. Yazılınca sipariş sayfasında kendiliğinden görünür. */
+const HAVALE={ad:"",banka:"",iban:""};
+const DURUM={yeni:"Yeni",hazir:"Hazırlanıyor",kargo:"Kargoda",teslim:"Teslim edildi",iptal:"İptal edildi"};
+const ILLER="Adana,Adıyaman,Afyonkarahisar,Ağrı,Aksaray,Amasya,Ankara,Antalya,Ardahan,Artvin,Aydın,Balıkesir,Bartın,Batman,Bayburt,Bilecik,Bingöl,Bitlis,Bolu,Burdur,Bursa,Çanakkale,Çankırı,Çorum,Denizli,Diyarbakır,Düzce,Edirne,Elazığ,Erzincan,Erzurum,Eskişehir,Gaziantep,Giresun,Gümüşhane,Hakkari,Hatay,Iğdır,Isparta,İstanbul,İzmir,Kahramanmaraş,Karabük,Karaman,Kars,Kastamonu,Kayseri,Kırıkkale,Kırklareli,Kırşehir,Kilis,Kocaeli,Konya,Kütahya,Malatya,Manisa,Mardin,Mersin,Muğla,Muş,Nevşehir,Niğde,Ordu,Osmaniye,Rize,Sakarya,Samsun,Siirt,Sinop,Sivas,Şanlıurfa,Şırnak,Tekirdağ,Tokat,Trabzon,Tunceli,Uşak,Van,Yalova,Yozgat,Zonguldak".split(",");
+const SIPARIS={anahtar:"bma-siparisler",
+ oku(){try{const v=JSON.parse(localStorage.getItem(this.anahtar));if(Array.isArray(v))return v.filter(o=>o&&/^BM-\d+$/.test(o.no)&&DURUM[o.d]&&Array.isArray(o.ur))}catch(e){}return[]},
+ yaz(l){localStorage.setItem(this.anahtar,JSON.stringify(l))},
+ bul(no){return this.oku().find(o=>o.no==no)},
+ /* stoğu yeniden okur; yetmeyen ürün varsa sipariş açılmaz */
+ ekle(o){const urun=DEPO.oku(),eksik=o.ur.find(u=>{const p=urun.find(x=>x.id==u.id);return !p||p.s<u.q});if(eksik)return {eksik};
+  const l=this.oku(),no="BM-"+(Math.max(1000,...l.map(x=>+x.no.slice(3)))+1),s={...o,no,t:o.t||Date.now(),d:"yeni",takip:"",firma:""};
+  this.yaz([s,...l]);P=urun.map(p=>{const u=o.ur.find(x=>x.id==p.id);return u?{...p,s:p.s-u.q}:p});DEPO.yaz(P);return s},
+ degis(no,y){this.yaz(this.oku().map(o=>o.no==no?{...o,...y}:o))},
+ iptal(no){const o=this.bul(no);if(!o||o.d=="iptal")return;this.degis(no,{d:"iptal"});P=DEPO.oku().map(p=>{const u=o.ur.find(x=>x.id==p.id);return u?{...p,s:p.s+u.q}:p});DEPO.yaz(P)}};
+const tarih=t=>new Date(t).toLocaleString("tr-TR",{day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"});
