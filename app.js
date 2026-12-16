@@ -6,56 +6,6 @@ const I=(n,c="ic")=>`<svg class="${c}"><use href="#i-${n}"/></svg>`;
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 $("#defs").insertAdjacentHTML("beforeend",carDefs());
 
-/* ---------- data ---------- */
-const ENG={Opel:["1.2 Benzin","1.4 Benzin","1.4 Turbo","1.6 Benzin","1.3 CDTI","1.6 CDTI"],Chevrolet:["1.2 Benzin","1.4 Benzin","1.6 Benzin","2.0 VCDi"],Volkswagen:["1.0 TSI","1.2 TSI","1.4 TSI","1.6 TDI","2.0 TDI"],Audi:["1.0 TFSI","1.4 TFSI","2.0 TFSI","1.6 TDI","2.0 TDI"],Skoda:["1.0 TSI","1.2 TSI","1.4 TSI","1.6 TDI","2.0 TDI"],Seat:["1.0 TSI","1.2 TSI","1.4 TSI","1.6 TDI"],Peugeot:["1.2 PureTech","1.4 Benzin","1.6 Benzin","1.6 HDi","1.5 BlueHDi"],"Citroën":["1.2 PureTech","1.4 Benzin","1.6 Benzin","1.6 HDi","1.5 BlueHDi"]};
-const CARS={
- Opel:[["Astra G","1998–2004","sedan","silver"],["Astra H","2004–2010","hatch","blue"],["Astra J","2009–2015","hatch","white"],["Astra K","2015–2021","hatch","red"],["Corsa D","2006–2014","hatch","red"],["Corsa E","2014–2019","hatch","white"],["Corsa F","2019 →","hatch","yellow"],["Insignia","2008–2017","sedan","black"],["Vectra C","2002–2008","sedan","grey"],["Meriva","2010–2017","mpv","silver"],["Zafira","2005–2014","mpv","blue"],["Mokka","2012–2019","suv","beige"],["Combo","2011–2018","van","white"]],
- Chevrolet:[["Aveo","2006–2011","hatch","grey"],["Yeni Aveo","2011–2015","sedan","black"],["Cruze","2009–2016","sedan","wine"],["Kalos","2002–2008","hatch","red"],["Lacetti","2004–2009","sedan","silver"],["Rezzo","2004–2008","mpv","black"],["Spark","2010–2015","hatch","silver"],["Epica","2006–2011","sedan","silver"],["Captiva","2006–2018","suv","silver"],["Trax","2013–2019","suv","wine"],["Evanda","2002–2006","sedan","beige"],["Orlando","2011–2015","mpv","wine"]],
- Volkswagen:[["Polo","2009–2017","hatch","red"],["Golf 6","2008–2013","hatch","silver"],["Golf 7","2012–2020","hatch","white"],["Golf 8","2020 →","hatch","grey"],["Jetta","2011–2018","sedan","silver"],["Passat B6","2005–2010","sedan","black"],["Passat B7","2010–2014","sedan","grey"],["Passat B8","2014–2023","sedan","blue"],["Tiguan","2016 →","suv","white"],["T-Roc","2017 →","suv","yellow"],["Caddy","2010–2020","van","white"],["Transporter T6","2015 →","van","silver"]],
- Audi:[["A1","2010–2018","hatch","red"],["A3 Sportback","2012–2020","hatch","grey"],["A3 Sedan","2013–2020","sedan","white"],["A4 B8","2008–2015","sedan","black"],["A4 B9","2015 →","sedan","blue"],["A6 C7","2011–2018","sedan","grey"],["Q2","2016 →","suv","white"],["Q3","2011–2018","suv","silver"],["Q5","2008–2017","suv","black"]],
- Skoda:[["Fabia","2014–2021","hatch","red"],["Rapid","2012–2019","sedan","silver"],["Octavia III","2013–2020","sedan","white"],["Octavia IV","2020 →","sedan","grey"],["Superb","2015 →","sedan","black"],["Scala","2019 →","hatch","blue"],["Kamiq","2019 →","suv","silver"],["Karoq","2017 →","suv","green"],["Kodiaq","2016 →","suv","white"]],
- Seat:[["Ibiza","2008–2017","hatch","red"],["Yeni Ibiza","2017 →","hatch","white"],["Leon III","2012–2020","hatch","grey"],["Leon IV","2020 →","hatch","blue"],["Toledo","2012–2019","sedan","silver"],["Arona","2017 →","suv","red"],["Ateca","2016 →","suv","silver"]],
- Peugeot:[["206","1998–2012","hatch","silver"],["207","2006–2014","hatch","blue"],["208","2012–2019","hatch","red"],["301","2012–2021","sedan","silver"],["307","2001–2008","hatch","grey"],["308","2013–2021","hatch","blue"],["508","2011–2018","sedan","black"],["2008","2013–2019","suv","white"],["3008","2016 →","suv","grey"],["Partner","2008–2018","van","white"],["Rifter","2018 →","van","grey"]],
- "Citroën":[["C3","2009–2016","hatch","red"],["Yeni C3","2016 →","hatch","white"],["C4","2010–2018","hatch","grey"],["C-Elysée","2012–2021","sedan","silver"],["C4 Cactus","2014–2020","suv","beige"],["C5 Aircross","2018 →","suv","blue"],["Berlingo","2008–2018","van","white"],["Nemo","2008–2017","van","silver"]]};
-const BR=Object.keys(CARS);
-const brandOf=m=>BR.find(b=>CARS[b].some(x=>x[0]==m));
-const yearsOf=(b,m)=>{const x=CARS[b]&&CARS[b].find(x=>x[0]==m);return x?x[1]:""};
-const CATS=["Fren sistemi","Filtreler","Süspansiyon","Motor grubu","Triger ve kayış","Debriyaj","Elektrik","Aydınlatma","Kaporta","Yağ ve bakım"];
-const SUB={"Fren sistemi":["Fren balatası","Fren diski","Kaliper","Fren hortumu"],"Filtreler":["Yağ filtresi","Hava filtresi","Polen filtresi","Yakıt filtresi"],"Süspansiyon":["Amortisör","Salıncak","Rotil","Z rot"],"Motor grubu":["Silindir kapak contası","Buji","Turbo","Motor takozu"],"Triger ve kayış":["Triger seti","Devirdaim","V kayışı"],"Debriyaj":["Debriyaj seti","Volan","Rulman"],"Elektrik":["Akü","Marş motoru","Şarj dinamosu"],"Aydınlatma":["Ön far","Stop lambası","Sis farı"],"Kaporta":["Tampon","Ayna","Çamurluk"],"Yağ ve bakım":["Motor yağı","Antifriz","Fren hidroliği"]};
-const VAG7=["Golf 7","Passat B8","A3 Sportback","A3 Sedan","Octavia III","Leon III"];
-const P=[
- {id:"p1",n:"Hava filtresi",c:"Filtreler",mk:"Mann-Filter",t:"Muadil",oem:"5Q0129620",eq:["C 27 009","LX 3500/1","F 026 400 432"],p:349.9,s:42,img:"p-filtre2",fit:VAG7,b:["Çok satan",""],sp:[["Uzunluk","272 mm"],["Genişlik","185 mm"],["Yükseklik","38 mm"],["Filtre tipi","Panel"]]},
- {id:"p2",n:"Yağ filtresi",c:"Filtreler",mk:"Bosch",t:"Muadil",oem:"03C115561H",eq:["F 026 407 006","W 712/93","OC 593/4"],p:199.9,o:249.9,s:120,img:"p-yagfiltre",fit:["Golf 6","Golf 7","Polo","Jetta","A1","A3 Sportback","Fabia","Rapid","Octavia III","Ibiza","Leon III","Toledo"],b:["İndirimli","d"],sp:[["Diş ölçüsü","3/4-16 UNF"],["Yükseklik","80 mm"],["Çap","76 mm"],["Filtre tipi","Vidalı"]]},
- {id:"p3",n:"Fren diski (ön, çift)",c:"Fren sistemi",mk:"Brembo",t:"Muadil",oem:"1K0615301AA",eq:["09.9145.11","DF4264","BG3890"],p:2299.9,s:18,img:"p-disk",fit:["Golf 6","Golf 7","Jetta","A3 Sportback","A3 Sedan","Octavia III","Leon III","Caddy"],b:["Popüler","p2"],sp:[["Çap","288 mm"],["Kalınlık","25 mm"],["Tip","Havalı"],["Bijon deliği","5"]]},
- {id:"p4",n:"Ön fren balatası",c:"Fren sistemi",mk:"TRW",t:"Muadil",oem:"1608520480",eq:["GDB1690","0 986 494 271"],p:899.9,s:34,img:"c-fren",fit:["308","3008","C4","Astra J","2008"],sp:[["Genişlik","155 mm"],["Kalınlık","19 mm"],["Aşınma sensörü","Yok"]]},
- {id:"p5",n:"Ön amortisör",c:"Süspansiyon",mk:"Sachs",t:"Orijinal",oem:"13414302",eq:["315 958","334 846"],p:1799.9,s:4,img:"p-amort",fit:["Astra J","Cruze","Orlando"],b:["Orijinal ayarında","o"],sp:[["Montaj tarafı","Ön, sağ / sol"],["Tip","Gazlı"],["Satış birimi","Adet"]]},
- {id:"p6",n:"Akü 12V 72Ah",c:"Elektrik",mk:"Varta",t:"Orijinal",oem:"572409068",eq:["E43","0 092 S40 070"],p:4390,s:25,img:"p-aku",all:true,b:["Yeni","n"],sp:[["Kapasite","72 Ah"],["Soğuk marş","680 A"],["Kutup","Sağ (+)"],["Ölçü","278×175×175 mm"]]},
- {id:"p7",n:"Motor yağı 5W-30, 4 L",c:"Yağ ve bakım",mk:"Castrol",t:"Orijinal",oem:"VW 504 00",eq:["MB 229.51","GM dexos2"],p:1449.9,o:1789.9,s:60,img:"p-yag",all:true,b:["İndirimli","d"],sp:[["Viskozite","5W-30"],["Hacim","4 litre"],["Onaylar","VW 504.00/507.00, GM dexos2"]]},
- {id:"p8",n:"Ön far, sağ",c:"Aydınlatma",mk:"Valeo",t:"Orijinal",oem:"9810379180",eq:["045 361"],p:5490,o:6290,s:2,img:"p-far",fit:["208"],b:["İndirimli","d"],sp:[["Taraf","Sağ"],["Ampul","H7 / H1"],["Motorlu ayar","Var"]]},
- {id:"p9",n:"Şarj dinamosu 90A",c:"Elektrik",mk:"Bosch",t:"Muadil",oem:"03L903023",eq:["0 124 325 171","TG9S081"],p:4790,o:5490,s:7,img:"p-sarj",fit:["Passat B7","Golf 6","Caddy"],b:["İndirimli","d"],sp:[["Akım","90 A"],["Gerilim","14 V"],["Kasnak","6 kanal"]]},
- {id:"p10",n:"Triger seti ve devirdaim",c:"Triger ve kayış",mk:"Contitech",t:"Muadil",oem:"04E198119A",eq:["CT1168WP3","KP15669XS"],p:4590,s:9,img:"c-motor",fit:["Golf 7","Octavia III","Leon III","A3 Sportback","Polo"],sp:[["İçerik","Kayış, gergi, avare, devirdaim"],["Diş sayısı","163"]]},
- {id:"p11",n:"Debriyaj seti (3 parça)",c:"Debriyaj",mk:"LuK",t:"Orijinal",oem:"55565389",eq:["624 3544 33"],p:5890,s:5,img:"c-sanziman",fit:["Astra J","Cruze","Mokka","Orlando"],sp:[["İçerik","Baskı, disk, rulman"],["Disk çapı","228 mm"]]},
- {id:"p12",n:"Salıncak (ön alt)",c:"Süspansiyon",mk:"Lemförder",t:"Muadil",oem:"3520.S3",eq:["36721 01","TC1477"],p:1799.9,s:14,img:"c-susp",fit:["207","208","C3","Yeni C3","2008"],b:["Yeni","n"],sp:[["Taraf","Sağ / sol"],["Rotil dahil","Evet"]]},
- {id:"p13",n:"Polen filtresi (karbonlu)",c:"Filtreler",mk:"Mahle",t:"Muadil",oem:"1K1819653B",eq:["LAK 181","CUK 2939"],p:289.9,s:70,img:"c-filtre",fit:["Golf 6","Golf 7","Passat B7","Passat B8","A3 Sportback","Octavia III","Leon III","Tiguan","Caddy"],sp:[["Tip","Aktif karbonlu"],["Ölçü","280×206×35 mm"]]},
- {id:"p14",n:"Yakıt filtresi",c:"Filtreler",mk:"Mann-Filter",t:"Muadil",oem:"9672320980",eq:["WK 939/14","KL 788"],p:549.9,s:28,img:"c-filtre",fit:["301","308","3008","C-Elysée","C4","Berlingo","Partner"],sp:[["Yakıt","Dizel"],["Bağlantı","Hızlı bağlantı"]]},
- {id:"p15",n:"Buji takımı (4 adet)",c:"Motor grubu",mk:"NGK",t:"Muadil",oem:"55565219",eq:["ZFR6FIX-11","FR7DPP33"],p:799.9,s:40,img:"c-motor",fit:["Astra J","Corsa D","Corsa E","Meriva","Mokka"],sp:[["Elektrot","İridyum"],["Adet","4"]]},
- {id:"p16",n:"Arka stop lambası, sol",c:"Aydınlatma",mk:"Hella",t:"Muadil",oem:"6R0945095",eq:["2SK 010 410-011"],p:2390,s:6,img:"c-far",fit:["Polo"],sp:[["Taraf","Sol"],["Kasa","Hatchback"]]},
- {id:"p17",n:"Ön tampon (astarlı)",c:"Kaporta",mk:"Febi Bilstein",t:"Muadil",oem:"13368658",eq:[],p:3290,s:3,img:"c-kaporta",fit:["Astra J"],sp:[["Yüzey","Astarlı, boyaya hazır"],["Sis farı yuvası","Var"]]},
- {id:"p18",n:"Antifriz G13, 5 L",c:"Yağ ve bakım",mk:"Febi Bilstein",t:"Muadil",oem:"G 013 A8J M1",eq:["TL 774 J"],p:649.9,o:749.9,s:55,img:"c-bakim",all:true,b:["İndirimli","d"],sp:[["Renk","Mor"],["Hacim","5 litre"],["Karışım","Konsantre"]]},
- {id:"p19",n:"Silindir kapak contası",c:"Motor grubu",mk:"Elring",t:"Muadil",oem:"9655400380",eq:["268.270","61-35455-00"],p:1890,s:11,img:"c-motor",fit:["206","207","301","C3","C-Elysée","Partner","Berlingo"],sp:[["Kalınlık","1.25 mm"],["Malzeme","Çok katmanlı çelik"]]},
- {id:"p20",n:"Ön fren balatası",c:"Fren sistemi",mk:"Bosch",t:"Muadil",oem:"1K0698151",eq:["0 986 494 524","GDB1550"],p:1150,s:46,img:"c-fren",fit:["Golf 6","Golf 7","Jetta","A3 Sportback","Octavia III","Leon III","Caddy"],sp:[["Genişlik","156 mm"],["Kalınlık","19.5 mm"],["Aşınma sensörü","Yok"]]},
- {id:"p21",n:"Rotil",c:"Süspansiyon",mk:"Lemförder",t:"Muadil",oem:"13319499",eq:["37208 01","JBJ1072"],p:690,s:22,img:"c-susp",fit:["Cruze","Aveo","Yeni Aveo","Trax","Orlando"],sp:[["Taraf","Sağ / sol"],["Konik ölçü","18 mm"]]},
- {id:"p22",n:"Marş motoru",c:"Elektrik",mk:"Valeo",t:"Muadil",oem:"02Z911023F",eq:["438170","0 001 123 012"],p:3990,s:0,img:"c-elek",fit:["Golf 6","Polo","Fabia","Ibiza"],sp:[["Güç","1.1 kW"],["Diş sayısı","10"]]},
- {id:"p23",n:"V kayışı 6PK1070",c:"Triger ve kayış",mk:"Gates",t:"Muadil",oem:"6PK1070",eq:["6PK1070","6 PK 1070"],p:389.9,s:80,img:"c-motor",fit:["Corsa D","Astra H","Combo","Meriva"],sp:[["Kanal","6"],["Uzunluk","1070 mm"]]},
- {id:"p24",n:"Arka amortisör",c:"Süspansiyon",mk:"Sachs",t:"Orijinal",oem:"5Q0513025",eq:["317 571","557 909"],p:1590,s:16,img:"p-amort",fit:["Golf 7","A3 Sportback","Octavia III","Leon III"],sp:[["Montaj tarafı","Arka, sağ / sol"],["Tip","Gazlı"]]}];
-/* ÖRNEK VERİ: parçanın uyduğu motorlar. Listede olmayan ürünler o modelin bütün motorlarına uyar sayılır. Gerçek liste firmadan gelecek. */
-const ENGINES={p1:["1.6 TDI","2.0 TDI"],p2:["1.2 TSI","1.4 TSI","1.4 TFSI"],p9:["1.6 TDI","2.0 TDI"],p10:["1.0 TSI","1.2 TSI","1.4 TSI","1.0 TFSI","1.4 TFSI"],p11:["1.4 Turbo","1.6 Benzin"],p14:["1.6 HDi","1.5 BlueHDi"],p15:["1.2 Benzin","1.4 Benzin","1.4 Turbo","1.6 Benzin"],p19:["1.6 HDi"],p22:["1.2 TSI","1.4 TSI"],p23:["1.2 Benzin","1.4 Benzin"]};
-/* her ürünün menüdeki alt kategorisi */
-const SUBOF={"p1":["Hava filtresi"],"p2":["Yağ filtresi"],"p3":["Fren diski"],"p4":["Fren balatası"],"p5":["Amortisör"],"p6":["Akü"],"p7":["Motor yağı"],"p8":["Ön far"],"p9":["Şarj dinamosu"],"p10":["Triger seti","Devirdaim"],"p11":["Debriyaj seti"],"p12":["Salıncak"],"p13":["Polen filtresi"],"p14":["Yakıt filtresi"],"p15":["Buji"],"p16":["Stop lambası"],"p17":["Tampon"],"p18":["Antifriz"],"p19":["Silindir kapak contası"],"p20":["Fren balatası"],"p21":["Rotil"],"p22":["Marş motoru"],"p23":["V kayışı"],"p24":["Amortisör"]};
-P.forEach(p=>{p.en=ENGINES[p.id];p.sub=SUBOF[p.id]||[]});
-const byId=id=>P.find(p=>p.id==id);
-const HOME={c:["p1","p2","p3","p5","p6"],k:["p2","p7","p8","p9","p18"]};
-
 /* ---------- state ---------- */
 let car=store.get("bma-car",null);if(car&&!CARS[car.brand])car=null;
 const maxQ=id=>Math.min(byId(id).s,99);
@@ -79,7 +29,7 @@ const addCart=(id,q=1)=>{const x=cart.find(x=>x.id==id),p=byId(id),had=x?x.q:0,n
 const stockTxt=s=>s==0?['o',"Stokta yok"]:s<5?['l',`Son ${s} adet`]:['',"Stokta"];
 const fitLine=p=>{const f=fits(p);return f===null?`<span class="fit">${esc(p.all?"Çoğu binek araca uyar":fitText(p))}</span>`:f?`<span class="fit y">${I("check")}${esc(car.brand+" "+car.model)} aracına uyar</span>`:`<span class="fit n">${I("x")}${esc(car.model+" "+car.eng)} aracına uymaz</span>`};
 const fitText=p=>{const by={};(p.fit||[]).forEach(m=>{const b=brandOf(m);(by[b]=by[b]||[]).push(m)});return Object.entries(by).map(([b,ms])=>`${b} ${ms.slice(0,3).join(", ")}${ms.length>3?"…":""}`).join("; ")};
-const card=p=>{const st=stockTxt(p.s);return `<article class="p"><div class="pi">${p.b?`<span class="bdg ${p.b[1]}">${p.b[0]}</span>`:""}<button class="fav${fav.has(p.id)?" on":""}" data-f="${p.id}" aria-label="Favorilere ekle" aria-pressed="${fav.has(p.id)}">${I("heart")}</button><a class="lk" href="#urun-${p.id}" tabindex="-1" style="display:contents"><img src="img/${p.img}.webp" alt="${esc(p.n)}" width="210" height="114" loading="lazy"></a></div>
+const card=p=>{const st=stockTxt(p.s);return `<article class="p"><div class="pi">${p.b?`<span class="bdg ${p.b[1]}">${p.b[0]}</span>`:""}<button class="fav${fav.has(p.id)?" on":""}" data-f="${p.id}" aria-label="Favorilere ekle" aria-pressed="${fav.has(p.id)}">${I("heart")}</button><a class="lk" href="#urun-${p.id}" tabindex="-1" style="display:contents"><img src="${imgOf(p)}" alt="${esc(p.n)}" width="210" height="114" loading="lazy"></a></div>
  <div class="pb"><span class="mk2">${esc(p.mk)}</span><a class="lk" href="#urun-${p.id}"><h3>${esc(p.n)}</h3></a><span class="oem">OEM ${esc(p.oem)}</span>${fitLine(p)}<span class="st2 ${st[0]}">${st[1]}</span>
  <div class="pr"><strong>${tl(p.p)}</strong>${p.o?`<s>${tl(p.o)}</s><em>−%${Math.round((1-p.p/p.o)*100)}</em>`:""}</div>
  <button class="btn add" data-a="${p.id}" ${p.s==0?"disabled":""}>${p.s==0?"Stokta yok":I("cart")+"Sepete ekle"}</button></div></article>`};
@@ -88,7 +38,6 @@ const carSmall=()=>{if(!car)return"";const m=CARS[car.brand].find(x=>x[0]==car.m
 
 /* ---------- home ---------- */
 /* kategori kutuları; triger için elde fotoğraf olmadığından çizim kullanılır */
-const CATIMG={"Fren sistemi":"c-fren","Filtreler":"c-filtre","Süspansiyon":"c-susp","Motor grubu":"c-motor","Debriyaj":"c-sanziman","Elektrik":"c-elek","Aydınlatma":"c-far","Kaporta":"c-kaporta","Yağ ve bakım":"c-bakim"};
 const BELT=`<svg class="belt" viewBox="0 0 150 100" aria-hidden="true"><defs><radialGradient id="bp" cx=".35" cy=".3"><stop offset="0" stop-color="#f2f4f5"/><stop offset=".55" stop-color="#a8b0b6"/><stop offset="1" stop-color="#5d666d"/></radialGradient></defs><path id="bt" d="M41 17A31 31 0 1 0 48 78L112 91A20 20 0 0 0 118 51Z" fill="none" stroke="#1a2026" stroke-width="9" stroke-linejoin="round"/><path d="M41 17A31 31 0 1 0 48 78L112 91A20 20 0 0 0 118 51Z" fill="none" stroke="#4b555d" stroke-width="3" stroke-dasharray="2.4 2.6"/><circle cx="41" cy="48" r="26" fill="url(#bp)" stroke="#59636a"/><circle cx="41" cy="48" r="17" fill="none" stroke="#6a747b" stroke-width="5" stroke-dasharray="11 6.8"/><circle cx="41" cy="48" r="6" fill="#3a444c"/><circle cx="115" cy="71" r="15" fill="url(#bp)" stroke="#59636a"/><circle cx="115" cy="71" r="5" fill="#3a444c"/></svg>`;
 $("#cats").innerHTML=CATS.map(c=>`<a class="cat" href="#parcalar" data-cat="${c}"><span class="cp">${CATIMG[c]?`<img src="img/${CATIMG[c]}.webp" alt="" width="136" height="84">`:BELT}</span><b>${c}</b><small>${SUB[c].slice(0,3).join(", ")}</small></a>`).join("");
 
@@ -122,7 +71,7 @@ $("#models").addEventListener("mouseover",e=>{const b=e.target.closest("[data-mm
 $("#models").addEventListener("mouseleave",()=>drawStage());
 $("#models").addEventListener("click",e=>{const b=e.target.closest("[data-mm]");if(!b)return;$$(".mdl").forEach(x=>x.classList.toggle("on",x==b));drawStage(b.dataset.mm);$$(".tabs button")[0].click();setBrand(b.dataset.mb);setModel(b.dataset.mm);$("#finder").scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>sE.focus({preventScroll:true}),450);toast(`${b.dataset.mb} ${b.dataset.mm} seçildi. Şimdi motoru seçin.`)});
 let grp="c";
-const drawHome=()=>{$("#prods").innerHTML=HOME[grp].map(id=>card(byId(id))).join("")};
+const drawHome=()=>{$("#prods").innerHTML=P.filter(p=>grp=="c"?p.v:p.o).slice(0,5).map(card).join("")};
 $("#ptabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;grp=b.dataset.g;$$("#ptabs button").forEach(x=>{x.classList.toggle("on",x==b);x.setAttribute("aria-pressed",x==b)});drawHome()};
 
 /* ---------- listing ---------- */
@@ -181,7 +130,7 @@ const viewProduct=p=>{const st=stockTxt(p.s),f=fits(p);qty=1;ptab="fit";
   :f?`<div class="fitbox y">${I("check")}<span><b>${esc(car.brand+" "+car.model)} aracınıza uygun</b>${esc(car.eng)} · ${yearsOf(car.brand,car.model)}</span></div>`
   :`<div class="fitbox n">${I("alert")}<span><b>${esc(car.brand+" "+car.model+" "+car.eng)} aracınıza uygun değil</b>Uyumlu araçlar listesine bakın ya da benzer parçalara geçin.</span><a href="#parcalar" data-cat="${esc(p.c)}">Uyanları göster</a></div>`;
  return `<div class="wrap pg">${crumb([["Yedek parçalar","#parcalar"],[p.c,"#parcalar",p.c],[p.n]]).replace(`href="#parcalar">${esc(p.c)}`,`href="#parcalar" data-cat="${esc(p.c)}">${esc(p.c)}`)}
- <div class="pd"><div class="gal">${p.b?`<span class="bdg ${p.b[1]}">${p.b[0]}</span>`:""}<img src="img/${p.img}.webp" alt="${esc(p.n)}"></div>
+ <div class="pd"><div class="gal">${p.b?`<span class="bdg ${p.b[1]}">${p.b[0]}</span>`:""}<img src="${imgOf(p)}" alt="${esc(p.n)}"></div>
   <div class="buy"><span class="mk">${esc(p.mk.toLocaleUpperCase("en"))}</span><h1>${esc(p.n)}</h1>
    <div class="meta"><span class="oem">OEM ${esc(p.oem)}</span><span class="typ ${p.t=="Muadil"?"m":""}">${p.t}</span><span class="st2 ${st[0]}">${st[1]}</span></div>
    ${fitBox}
@@ -213,7 +162,7 @@ const viewCart=()=>{
  return `<div class="wrap pg">${crumb([["Sepetim"]])}<div class="ptitle"><div><h1>Sepetim</h1><p id="cSub"></p></div></div>
  <div class="cart"><div class="clist" id="clist"></div><aside class="sumc" id="sum"></aside></div></div>`};
 const drawCart=()=>{if(!cart.length){render();return}
- $("#clist").innerHTML=cart.map(x=>{const p=byId(x.id);return `<div class="ci"><a class="th" href="#urun-${p.id}"><img src="img/${p.img}.webp" alt=""></a><div><h2><a href="#urun-${p.id}">${esc(p.n)}</a></h2><span class="oem">OEM ${esc(p.oem)}</span>${car?`<div style="margin-top:6px">${fitLine(p)}</div>`:""}</div>
+ $("#clist").innerHTML=cart.map(x=>{const p=byId(x.id);return `<div class="ci"><a class="th" href="#urun-${p.id}"><img src="${imgOf(p)}" alt=""></a><div><h2><a href="#urun-${p.id}">${esc(p.n)}</a></h2><span class="oem">OEM ${esc(p.oem)}</span>${car?`<div style="margin-top:6px">${fitLine(p)}</div>`:""}</div>
  <div class="qty s"><button data-cq="${p.id}" data-d="-1" aria-label="Azalt" ${x.q<=1?"disabled":""}>−</button><input value="${x.q}" readonly aria-label="Adet"><button data-cq="${p.id}" data-d="1" aria-label="Artır" ${x.q>=p.s?"disabled":""}>+</button></div>
  <span class="lt">${tl(p.p*x.q)}</span><button class="rm" data-cr="${p.id}" aria-label="Sepetten çıkar">${I("trash")}</button></div>`}).join("");
  const n=cart.reduce((a,x)=>a+x.q,0),sub=cart.reduce((a,x)=>a+byId(x.id).p*x.q,0),save=cart.reduce((a,x)=>{const p=byId(x.id);return a+(p.o?(p.o-p.p)*x.q:0)},0);
@@ -293,6 +242,8 @@ const render=()=>{const h=location.hash.slice(1);let v=VIEWS[h],p=null;
  $$(".tabbar button").forEach(b=>b.classList.remove("on"));({"":"tbHome","ana-sayfa":"tbHome",sepet:"tbCart",favoriler:"tbFav"}[h]&&$("#"+{"":"tbHome","ana-sayfa":"tbHome",sepet:"tbCart",favoriler:"tbFav"}[h]).classList.add("on"))};
 const route=render;let pendingFinder=false;
 window.addEventListener("hashchange",render);
+/* yönetim ekranında ürün değişince açık site sayfası yenilenir */
+window.addEventListener("storage",e=>{if(e.key==DEPO.anahtar)location.reload()});
 
 /* ---------- global events ---------- */
 $("#tbHome").onclick=()=>{location.hash="ana-sayfa";scrollTo({top:0,behavior:"smooth"})};

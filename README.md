@@ -5,7 +5,9 @@ Sunum (demo) sürümü. Ödeme, üyelik ve formlar çalışmaz; ürünler ve uyu
 ## Dosyalar
 - index.html – sayfa iskeleti (ana sayfa)
 - site.css – bütün tasarım
-- app.js – ürün ve araç verisi, sayfalar (parça listesi, ürün, sepet, giriş, favoriler)
+- veri.js – ürün ve araç verisi, ürün deposu
+- yonetim.html, yonetim.css, yonetim.js – firma sahibinin ürün eklediği yönetim ekranı (sunum sürümünde yalnızca o tarayıcıda saklar)
+- app.js – sayfalar (parça listesi, ürün, sepet, giriş, favoriler)
 - cars.js – araç çizimleri
 - img/ – geçici ürün görselleri (firmadan gelecek fotoğraflarla değişecek)
 
