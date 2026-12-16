@@ -1,5 +1,5 @@
 /* Boğaziçi Motorlu Araçlar
-   Fikir: koyu stüdyo fotoğrafıyla açılan bir parça mağazası. Logodaki iki mavi: açık olan ana işlemde, koyu olan bayi bandında.
+   Fikir: koyu stüdyo fotoğrafıyla açılan bir parça mağazası. Logodaki iki mavi: açık olan ana işlemde, koyu olan üstüne gelince.
    Yazı: Archivo (başlıkta geniş kesim), IBM Plex Mono yalnızca parça numaralarında. */
 :root{
  --paper:#F4F6F7;--sheet:#FFFFFF;--ink:#10181F;--ink2:#3C4751;--mute:#5E6A73;--rule:#DCE1E5;--rule2:#EBEEF0;--ctl:#87929A;
@@ -19,7 +19,7 @@ h1,h2,h3,h4{margin:0;font-family:var(--fd);font-weight:700;font-stretch:112%;let
 .ic{width:18px;height:18px;flex:none;fill:none}
 .mono,.oem{font-family:var(--fm)}
 :focus-visible{outline:2px solid var(--line);outline-offset:2px}
-.tb :focus-visible,footer :focus-visible,.hero-t :focus-visible,.b2bs :focus-visible{outline-color:#fff}
+.tb :focus-visible,footer :focus-visible,.hero-t :focus-visible{outline-color:#fff}
 .skip{position:absolute;left:12px;top:-60px;z-index:99;background:var(--tag);color:#fff;padding:10px 14px;font-weight:600}
 .skip:focus{top:10px}
 
@@ -176,27 +176,6 @@ header{background:var(--sheet)}
 .assure .ic{grid-row:1/3;width:30px;height:30px;color:var(--ink)}
 .assure b{align-self:end;color:var(--ink);font-size:16px;font-weight:700}
 .assure span{align-self:start}
-
-/* bayi bandı */
-.b2bs{background:var(--tag2);color:#fff}
-.b2bs .bulk{color:var(--ink)}
-.b2bs .bt .btn:not(.o){background:#fff;color:var(--tag2)}
-@media(hover:hover){.b2bs .bt .btn:not(.o):hover{background:#E3ECF7}.b2bs .bt .btn.o:hover{background:rgba(255,255,255,.12)}}
-.b2b{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:32px 72px;align-items:center}
-.b2b h2{font-size:clamp(30px,3.6vw,50px);font-weight:800;max-width:12em}
-.b2b p{margin:16px 0 0;max-width:46ch;font-size:17px;color:#DCE6F5}
-.b2b .bt{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
-.b2b .bt .btn{min-height:52px}
-.bulk{background:var(--sheet);border-radius:var(--r2);box-shadow:var(--lift);font-size:15px;overflow:hidden}
-.bulk-h{display:flex;justify-content:space-between;align-items:baseline;padding:18px 22px 14px}
-.bulk-h b{font-size:19px;font-weight:700}.bulk-h span{color:var(--mute);font-size:14px}
-.bulk ol{list-style:none;margin:0;padding:0}
-.bulk li{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto 6.2em;gap:12px;align-items:center;padding:12px 22px;border-top:1px solid var(--rule)}
-.bulk code{font-family:var(--fm);font-size:13.5px}
-.bulk em{font-style:normal;font-variant-numeric:tabular-nums;color:var(--ink2)}
-.bulk i{font-style:normal;font-size:14px;font-weight:600;text-align:right}.bulk i.ok{color:var(--ok)}.bulk i.lo{color:#8F5400}
-.bulk-f{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:16px 22px;background:var(--paper)}
-.bulk-f span{font-size:14px;color:var(--ink2)}.bulk-f strong{font:700 24px var(--fd);letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
 
 footer{background:var(--ink);color:#B4BFC7;font-size:15px}
 footer .logo{color:#fff}footer .logo small{color:#B4BFC7}
@@ -359,9 +338,6 @@ footer a:hover{color:#fff;text-decoration:underline;text-underline-offset:3px}
 .okbox .ok .ic{width:28px;height:28px}
 .okbox h2{font-size:26px;margin-bottom:8px}
 .okbox p{color:var(--ink2);margin:0 auto 18px;max-width:34em}
-.bform{max-width:860px;margin:0 auto;background:var(--sheet);border:1px solid var(--rule);border-radius:var(--r2)}
-.bform h2{font-size:19px;margin:6px 0 12px}
-.bform hr{border:0;border-top:1px solid var(--rule);margin:8px 0 18px}
 .note{margin:12px 0 0;font-size:13.5px;color:var(--mute)}
 .small a{color:var(--line)}
 .kdv{font-size:13px}
@@ -382,7 +358,7 @@ footer a:hover{color:#fff;text-decoration:underline;text-underline-offset:3px}
  .flt .fapply{position:fixed;left:0;bottom:0;width:min(340px,88vw);padding:12px 16px;background:var(--sheet);border-top:1px solid var(--rule)}.fapply .btn{background:var(--tag);color:#fff}
  .fbtn{display:inline-flex}.cart{grid-template-columns:minmax(0,1fr)}.sumc{position:static}.pd{grid-template-columns:minmax(0,1fr)}
  .assure .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}
- .b2b{grid-template-columns:minmax(0,1fr)}.fg{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .fg{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(min-width:1021px){.flt .fapply{display:none}}
 @media(max-width:760px){
@@ -406,7 +382,6 @@ footer a:hover{color:#fff;text-decoration:underline;text-underline-offset:3px}
 }
 @media(max-width:560px){.fg{grid-template-columns:minmax(0,1fr)}.assure .wrap{grid-template-columns:minmax(0,1fr)}.assure .wrap{gap:18px}}
 
-@media(max-width:560px){.bulk li{grid-template-columns:minmax(0,1fr) auto;gap:2px 10px}.bulk li span{grid-column:1;grid-row:2;color:var(--mute);font-size:14px}.bulk li em{grid-column:2;grid-row:1;text-align:right}.bulk li i{grid-column:2;grid-row:2}}
 
 #checkout{background:var(--tag);color:#fff}
 @media(hover:hover){#checkout:hover{background:var(--tag2)}}

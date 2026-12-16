@@ -237,51 +237,32 @@ const viewFav=()=>`<div class="wrap pg">${crumb([["Favorilerim"]])}<div class="p
  ${fav.size?`<div class="grid">${[...fav].map(id=>card(byId(id))).join("")}</div>`:`<div class="empty">${I("heart","big")}<h2>Henüz favori parçan yok</h2><p>Ürün kartlarındaki kalbe dokunarak parçaları buraya ekleyebilirsin.</p><a class="btn" href="#parcalar">Parçalara göz at</a></div>`}</div>`;
 
 /* ---------- auth ---------- */
-let amode="in",aType="b";
+let amode="in";
 const fld=(id,l,type="text",ph="",er="Bu alanı doldurun.",ex="")=>`<label class="fld" id="w-${id}"><span>${l}</span><input id="${id}" aria-describedby="e-${id}" type="${type}" placeholder="${ph}" ${ex}><em class="er" id="e-${id}">${er}</em></label>`;
 const viewAuth=()=>`<div class="wrap pg">${crumb([["Giriş yap / Üye ol"]])}<div class="authw">
  <div class="side"><h2>Aracını kaydet, parçayı tek tıkla bul.</h2><p>Üyelikle garajındaki araçlar, siparişlerin ve favorilerin hep elinin altında.</p>
- <ul><li>${I("check")}Garajına birden fazla araç ekle</li><li>${I("check")}Sipariş ve kargo takibi</li><li>${I("check")}Bayilere özel toptan fiyat</li></ul>${carSVG("hatch","blue").replace('class="drw"','class="drw carart"')}</div>
+ <ul><li>${I("check")}Garajına birden fazla araç ekle</li><li>${I("check")}Sipariş ve kargo takibi</li><li>${I("check")}Favori parçalarını sakla</li></ul>${carSVG("hatch","blue").replace('class="drw"','class="drw carart"')}</div>
  <div class="form" id="authF"></div></div></div>`;
 const drawAuth=()=>{const f=$("#authF");
  f.innerHTML=`<div class="seg" role="group" aria-label="İşlem"><button class="${amode=="in"?"on":""}" aria-pressed="${amode=="in"}" data-am="in">Giriş yap</button><button class="${amode=="up"?"on":""}" aria-pressed="${amode=="up"}" data-am="up">Üye ol</button></div>
- <div class="seg" role="group" aria-label="Hesap türü" style="margin-top:-8px"><button class="${aType=="b"?"on":""}" aria-pressed="${aType=="b"}" data-at="b">Bireysel</button><button class="${aType=="d"?"on":""}" aria-pressed="${aType=="d"}" data-at="d">Bayi / servis</button></div>
- <form id="aform" novalidate><h1>${amode=="in"?"Tekrar hoş geldin":"Hesap oluştur"}</h1><p class="lead2">${aType=="d"?"Bayi hesabınla toptan fiyatları görürsün.":"Siparişlerini ve araçlarını tek yerden yönet."}</p>
+ <form id="aform" novalidate><h1>${amode=="in"?"Tekrar hoş geldin":"Hesap oluştur"}</h1><p class="lead2">Siparişlerini ve araçlarını tek yerden yönet.</p>
  ${amode=="up"?`<div class="r2">${fld("ad","Ad")}${fld("soyad","Soyad")}</div>`:""}
- ${aType=="d"&&amode=="in"?fld("bkod","Bayi kodu","text","Örn. BM-1042","Bayi kodunuzu yazın."):""}
- ${aType=="d"&&amode=="up"?fld("firma","Firma unvanı","text","","Firma unvanını yazın."):""}
  ${fld("mail","E-posta","email","ornek@mail.com","Geçerli bir e-posta yazın.",'autocomplete="email"')}
  ${amode=="up"?fld("tel","Cep telefonu","tel","05xx xxx xx xx","10 haneli telefon numarası yazın.",'inputmode="tel"'):""}
  ${fld("pw","Şifre","password","En az 8 karakter","Şifre en az 8 karakter olmalı.",amode=="in"?'autocomplete="current-password"':'autocomplete="new-password"')}
  ${amode=="in"?`<div style="display:flex;justify-content:space-between;align-items:center;margin:-4px 0 16px"><label class="cb" style="margin:0"><input type="checkbox">Beni hatırla</label><button type="button" class="lnk demo">Şifremi unuttum</button></div>`
  :`<label class="cb" id="w-kvkk"><input type="checkbox" id="kvkk"><span><a href="#" class="demo">Üyelik sözleşmesini</a> ve <a href="#" class="demo">KVKK aydınlatma metnini</a> okudum, kabul ediyorum.</span></label>`}
  <button class="btn full">${amode=="in"?"Giriş yap":"Üye ol"}</button>
- ${aType=="d"&&amode=="up"?`<p class="small">Toptan fiyat için <a href="#bayi-basvuru" style="color:var(--line);font-weight:600">bayi başvuru formunu</a> doldurman yeterli.</p>`:`<p class="small">Bu bir sunum örneğidir, bilgiler kaydedilmez.</p>`}</form>`;
+ <p class="small">Bu bir sunum örneğidir, bilgiler kaydedilmez.</p></form>`;
  f.querySelectorAll("[data-am]").forEach(b=>b.onclick=()=>{amode=b.dataset.am;drawAuth();$(`[data-am="${amode}"]`).focus()});
- f.querySelectorAll("[data-at]").forEach(b=>b.onclick=()=>{aType=b.dataset.at;drawAuth();$(`[data-at="${aType}"]`).focus()});
  $("#aform").onsubmit=e=>{e.preventDefault();if(!validate($("#aform")))return;
   f.innerHTML=`<div class="okbox"><div class="ok">${I("check")}</div><h2>${amode=="in"?"Giriş başarılı (örnek)":"Hesabın oluşturuldu (örnek)"}</h2><p>Sunum sürümünde gerçek hesap açılmaz. Sistem kurulunca bu ekran hesabına yönlendirecek.</p><a class="btn" href="#ana-sayfa">Ana sayfaya dön</a></div>`}};
-const RULES={mail:v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v),pw:v=>v.length>=8,tel:v=>v.replace(/\D/g,"").replace(/^0/,"").length==10,vno:v=>/^\d{10,11}$/.test(v.replace(/\D/g,""))};
+const RULES={mail:v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v),pw:v=>v.length>=8,tel:v=>v.replace(/\D/g,"").replace(/^0/,"").length==10};
 const validate=form=>{let ok=true,first=null;
  form.querySelectorAll(".fld").forEach(w=>{const i=w.querySelector("input,select,textarea");if(!i||w.dataset.opt)return;const v=i.value.trim();const r=RULES[i.id];const good=r?r(v):v!=="";w.classList.toggle("bad",!good);i.setAttribute("aria-invalid",!good);if(!good){ok=false;first=first||i}});
  const k=form.querySelector("#kvkk");if(k){const w=k.closest(".cb");w.classList.toggle("bad",!k.checked);if(!k.checked){ok=false;first=first||k}}
  if(!ok){first.focus();toast("Eksik ya da hatalı alanları düzeltin.")}return ok};
 document.addEventListener("input",e=>{const w=e.target.closest(".fld.bad");if(w){w.classList.remove("bad");e.target.removeAttribute("aria-invalid")}const c=e.target.closest(".cb.bad");if(c&&e.target.checked)c.classList.remove("bad")});
-
-/* ---------- dealer application ---------- */
-const sel=(id,l,o,er="Bir seçim yapın.")=>`<label class="fld" id="w-${id}"><span>${l}</span><select id="${id}" aria-describedby="e-${id}" class="sel" style="height:48px"><option value="">Seçin</option>${o.map(x=>`<option>${x}</option>`).join("")}</select><em class="er" id="e-${id}">${er}</em></label>`;
-const viewDealer=()=>`<div class="wrap pg">${crumb([["Bayi başvurusu"]])}<div class="ptitle" style="max-width:860px;margin-inline:auto"><div><h1>Bayi başvurusu</h1><p>Servis, yedek parça satıcısı ya da filo işletmesiysen toptan fiyatlardan yararlan. Başvurun 1 iş günü içinde değerlendirilir.</p></div></div>
- <div class="bform"><form class="form" id="bf" novalidate>
- <h2>Firma bilgileri</h2><div class="r2">${fld("unvan","Firma unvanı","text","","Firma unvanını yazın.")}${sel("tur","Faaliyet türü",["Oto servis","Yedek parça satıcısı","Filo / kiralama","Diğer"])}</div>
- <div class="r2">${fld("vd","Vergi dairesi","text","","Vergi dairesini yazın.")}${fld("vno","Vergi / TC kimlik no","text","10 ya da 11 hane","10 ya da 11 haneli numara yazın.",'inputmode="numeric" maxlength="11"')}</div>
- <div class="r2">${sel("il","İl",["İstanbul","Ankara","İzmir","Bursa","Kocaeli","Antalya","Diğer"])}${fld("ilce","İlçe","text","","İlçeyi yazın.")}</div>
- <hr><h2>Yetkili kişi</h2><div class="r2">${fld("yad","Ad soyad","text","","Ad soyad yazın.")}${fld("tel","Cep telefonu","tel","05xx xxx xx xx","10 haneli telefon numarası yazın.",'inputmode="tel"')}</div>
- ${fld("mail","E-posta","email","ornek@firma.com","Geçerli bir e-posta yazın.")}
- <hr><h2>Alım bilgileri</h2><div class="r2">${sel("hacim","Aylık tahmini alım",["10.000 ₺ altı","10.000 – 50.000 ₺","50.000 – 150.000 ₺","150.000 ₺ üzeri"])}<label class="fld" data-opt="1"><span>Çalıştığınız markalar (isteğe bağlı)</span><input placeholder="Örn. Opel, Peugeot, Citroën"></label></div>
- <label class="fld" data-opt="1"><span>Not (isteğe bağlı)</span><textarea placeholder="Eklemek istedikleriniz"></textarea></label>
- <label class="cb"><input type="checkbox" id="kvkk"><span><a href="#" class="demo">KVKK aydınlatma metnini</a> okudum, bilgilerimin başvuru için işlenmesini kabul ediyorum.</span></label>
- <button class="btn full">Başvuruyu gönder</button><p class="small">Bu bir sunum örneğidir, form bilgileri hiçbir yere gönderilmez.</p></form></div></div>`;
-const bindDealer=()=>{$("#bf").onsubmit=e=>{e.preventDefault();if(!validate($("#bf")))return;$("#bf").innerHTML=`<div class="okbox"><div class="ok">${I("check")}</div><h2>Başvurun alındı (örnek)</h2><p>Gerçek sistemde ekibimiz 1 iş günü içinde seni arayacak ve iskonto grubunu bildirecek. Sunum sürümünde bilgiler gönderilmedi.</p><a class="btn" href="#ana-sayfa">Ana sayfaya dön</a></div>`;scrollTo({top:0,behavior:"smooth"})}};
 
 /* ---------- about + contact ---------- */
 /* FİRMADAN GELECEK: açık adres. Gelince ADRES içine yazılır, sayfada kendiliğinden görünür. */
@@ -290,8 +271,8 @@ const viewAbout=()=>`<div class="wrap pg">${crumb([["Hakkımızda"]])}<div class
  <div class="ab-t"><h1>Hakkımızda</h1>
   <p class="ab-l">Boğaziçi Motorlu Araçlar, sekiz marka için orijinal ve muadil yedek parça satar. İstanbul'dan Türkiye'nin her yerine kargo gönderir.</p>
   <p>${BR.slice(0,-1).join(", ")} ve ${BR[BR.length-1]} araçların parçalarını burada bulursun. Aracını seçtiğinde yalnızca ona uyan parçalar listelenir. Elinde OEM numarası varsa doğrudan onunla da arayabilirsin.</p>
-  <p>Hangi parçanın uyduğundan emin değilsen parça danışmanını ara. Servis ya da parçacıysan toptan fiyat için bayi başvurusu yapabilirsin.</p>
-  <div class="ab-b"><a class="btn big" href="#parcalar">Parçalara göz at</a><a class="ghost" href="#bayi-basvuru">Bayi başvurusu</a></div></div>
+  <p>Hangi parçanın uyduğundan emin değilsen parça danışmanını ara.</p>
+  <div class="ab-b"><a class="btn big" href="#parcalar">Parçalara göz at</a></div></div>
  <section class="ab-c" aria-labelledby="ab-h"><h2 id="ab-h">İletişim</h2><dl>
   <div>${I("pin")}<dt>Adres</dt><dd>${ADRES?esc(ADRES):'İstanbul, Türkiye<small>Açık adres yakında eklenecek.</small>'}</dd></div>
   <div>${I("phone")}<dt>Telefon</dt><dd><a href="tel:+908503330606">0850 333 06 06</a></dd></div>
@@ -299,13 +280,13 @@ const viewAbout=()=>`<div class="wrap pg">${crumb([["Hakkımızda"]])}<div class
   <div>${I("head")}<dt>Parça danışmanı</dt><dd>Hafta içi 09–18</dd></div></dl></section></div></div>`;
 
 /* ---------- router ---------- */
-const VIEWS={parcalar:[viewList,bindList],sepet:[viewCart,bindCart],giris:[viewAuth,drawAuth],favoriler:[viewFav,()=>{}],"bayi-basvuru":[viewDealer,bindDealer],hakkimizda:[viewAbout,()=>{}]};
+const VIEWS={parcalar:[viewList,bindList],sepet:[viewCart,bindCart],giris:[viewAuth,drawAuth],favoriler:[viewFav,()=>{}],hakkimizda:[viewAbout,()=>{}]};
 const home=$("#home"),view=$("#view");
 let last="";
 const render=()=>{const h=location.hash.slice(1);let v=VIEWS[h],p=null;
  if(!v&&h.startsWith("urun-")){p=byId(h.slice(5));if(p)v=[()=>viewProduct(p),()=>bindProduct(p)]}
  $("#ov").classList.remove("on");
- if(v){home.hidden=true;view.hidden=false;view.innerHTML=v[0]();v[1]();if(h!=last)scrollTo(0,0);last=h;document.title=(view.querySelector("h1")?.textContent||"")+" · Boğaziçi Motorlu Araçlar"}
+ if(v){home.hidden=true;view.hidden=false;view.innerHTML=v[0]();v[1]();if(h!=last)scrollTo(0,0);last=h;document.title=((view.querySelector("h1")||view.querySelector("h2"))?.textContent||"")+" · Boğaziçi Motorlu Araçlar"}
  else{const was=!home.hidden;home.hidden=false;view.hidden=true;view.innerHTML="";drawHome();document.title="Boğaziçi Motorlu Araçlar";
   const el=h&&h!="ana-sayfa"&&document.getElementById(h);if(el)el.scrollIntoView();else if(last&&last!=h&&!pendingFinder)scrollTo(0,0);last=h;
   if(pendingFinder){pendingFinder=false;setTimeout(()=>{$("#finder").scrollIntoView({behavior:"smooth",block:"center"});sB.focus({preventScroll:true})},60)}}
