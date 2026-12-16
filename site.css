@@ -430,3 +430,19 @@ main:focus{outline:0}
 .krt{background:var(--tag2);color:#fff;border-radius:var(--r2);padding:20px;margin-bottom:8px}.krt span{font-size:13px;font-weight:600}.krt b{display:block;font:500 20px var(--fm);margin:26px 0 12px;white-space:nowrap}.krt small{display:flex;justify-content:space-between;font-size:13px}.krt i{font-style:normal}
 .kd-b{display:flex;gap:10px;margin-top:18px}.kd-b .btn{flex:1}
 @media(max-width:560px){.adm li{font-size:12.5px;line-height:1.3}.krt b{font-size:17px}}
+/* araç fotoğrafları ve marka menüsü */
+.cfo{display:block;width:100%;height:auto;aspect-ratio:480/250;object-fit:contain}
+.mdl .cfo{transition:transform 260ms var(--ease)}
+.mega{position:absolute;left:0;right:0;top:100%;z-index:60;background:var(--sheet);border-top:1px solid var(--rule);box-shadow:0 24px 40px -20px rgba(16,24,31,.35)}
+.mega[hidden]{display:none}
+.bn .mega .wrap{display:block;overflow-y:auto;max-height:min(72vh,620px);padding-block:20px 26px}
+.mg-h{display:flex;align-items:baseline;gap:10px;margin-bottom:14px}.mg-h b{font:800 22px/1.2 var(--fd)}.mg-h span{color:var(--mute);font-size:14.5px}
+.mg-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.mg-l button{border:0;border-radius:var(--r2);background:var(--paper);padding:10px 12px 12px;text-align:left;cursor:pointer}
+.mg-l b,.mg-l small{display:block}.mg-l b{font-size:15px;line-height:1.3;margin-top:6px}.mg-l small{font-size:13.5px;color:var(--mute)}
+.mg-l svg{display:block;width:100%;height:auto;aspect-ratio:480/250}
+.bl.ac{background:var(--ink);color:#fff}
+@media(hover:hover){.mg-l button:hover{box-shadow:inset 0 0 0 2px var(--tag)}.mdl:hover .cfo{transform:translateX(-4px)}.bl.ac:hover{background:var(--ink);color:#fff}}
+.fb a{text-decoration:underline;text-underline-offset:3px}
+.fks{list-style:none;margin:0;padding:0;max-width:860px}.fks li{display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;align-items:center;padding:12px 0;border-top:1px solid var(--rule)}.fks img{width:96px;height:auto}.fks b{display:block}.fks span{font-size:14.5px;color:var(--ink2);overflow-wrap:anywhere}.fks a{color:var(--line);text-decoration:underline;text-underline-offset:3px}
+@media(prefers-reduced-motion:reduce){.mdl .cfo{transition:none}}

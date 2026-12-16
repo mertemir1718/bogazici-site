@@ -34,7 +34,7 @@ const card=p=>{const st=stockTxt(p.s);return `<article class="p"><div class="pi"
  <div class="pr"><strong>${tl(p.p)}</strong>${p.o?`<s>${tl(p.o)}</s><em>−%${Math.round((1-p.p/p.o)*100)}</em>`:""}</div>
  <button class="btn add" data-a="${p.id}" ${p.s==0?"disabled":""}>${p.s==0?"Stokta yok":I("cart")+"Sepete ekle"}</button></div></article>`};
 const crumb=a=>`<nav class="crumb" aria-label="Konum"><a href="#ana-sayfa">Ana sayfa</a>${a.map(x=>`<span class="sep">/</span>${x[1]?`<a href="${x[1]}">${esc(x[0])}</a>`:`<span>${esc(x[0])}</span>`}`).join("")}</nav>`;
-const carSmall=()=>{if(!car)return"";const m=CARS[car.brand].find(x=>x[0]==car.model);return m?carSVG(m[2],m[3]):""};
+const carSmall=()=>{if(!car)return"";const m=CARS[car.brand].find(x=>x[0]==car.model);return m?carPic(car.brand,m):""};
 
 /* ---------- home ---------- */
 /* kategori kutuları; triger için elde fotoğraf olmadığından çizim kullanılır */
@@ -46,9 +46,9 @@ let wallB=car?car.brand:BR[0];
 const drawWall=()=>{const list=CARS[wallB];
  $("#btabs").innerHTML=BR.map(b=>`<button aria-pressed="${b==wallB}" class="${b==wallB?"on":""}" data-wb="${b}">${b}</button>`).join("");
  $("#wName").textContent=wallB;$("#wCount").textContent=list.length+" model";
- $("#models").innerHTML=list.map((m,i)=>`<button class="mdl${car&&car.brand==wallB&&car.model==m[0]?" on":""}" style="--i:${i}" data-mb="${wallB}" data-mm="${esc(m[0])}">${carSVG(m[2],m[3])}<b>${esc(m[0])}</b><small>${m[1]}</small></button>`).join("");drawStage()};
+ $("#models").innerHTML=list.map((m,i)=>`<button class="mdl${car&&car.brand==wallB&&car.model==m[0]?" on":""}" style="--i:${i}" data-mb="${wallB}" data-mm="${esc(m[0])}">${carPic(wallB,m)}<b>${esc(m[0])}</b><small>${m[1]}</small></button>`).join("");drawStage()};
 const drawStage=(mm)=>{const st=$("#stage");if(!st)return;const list=CARS[wallB];const pick=mm||(sB.value==wallB&&sM.value)||(car&&car.brand==wallB&&car.model)||list[0][0];const m=list.find(x=>x[0]==pick)||list[0];
- st.innerHTML=`<div class="sr-car" key="${esc(m[0])}">${carSVG(m[2],m[3])}</div><div class="sr-name"><b>${esc(wallB)} ${esc(m[0])}</b><span>${m[1]}</span></div>`};
+ st.innerHTML=`<div class="sr-car" key="${esc(m[0])}">${carPic(wallB,m)}</div><div class="sr-name"><b>${esc(wallB)} ${esc(m[0])}</b><span>${m[1]}</span></div>`};
 const sB=$("#sB"),sM=$("#sM"),sE=$("#sE"),go=$("#goBtn");
 const opts=(el,a,ph)=>{el.innerHTML=`<option value="">${ph}</option>`+a.map(v=>`<option value="${esc(v[0])}">${esc(v[1])}</option>`).join("");el.disabled=!a.length};
 const step=()=>{const n=!sB.value?0:!sM.value?1:!sE.value?2:3;$$(".st").forEach((s,i)=>{s.classList.toggle("now",i==n);s.classList.toggle("done",i<n)});go.disabled=n<3;$("#goT").textContent=["Önce marka seçin","Şimdi modeli seçin","Son olarak motoru seçin","Uyumlu parçaları göster"][n]};
@@ -266,6 +266,23 @@ const viewOrder=o=>{const ad=["yeni","hazir","kargo","teslim"],n=ad.indexOf(o.d)
 const viewTrack=()=>`<div class="wrap pg">${crumb([["Sipariş takibi"]])}<div class="ptitle"><div><h1>Sipariş takibi</h1><p>Sipariş numaranı ve siparişte yazdığın telefonu gir.</p></div></div><form id="tf" class="odk" style="max-width:520px" novalidate>${fld("sno","Sipariş numarası","text","BM-1001","Sipariş numaranı yaz.",'autocomplete="off"')}${fld("tel","Cep telefonu","tel","05xx xxx xx xx","10 haneli telefon numarası yaz.",'inputmode="tel"')}<button class="btn full">Siparişi bul</button></form></div>`;
 const bindTrack=()=>{$("#tf").onsubmit=e=>{e.preventDefault();if(!validate($("#tf")))return;const r=x=>x.replace(/\D/g,"").replace(/^0/,""),o=SIPARIS.bul("BM-"+$("#sno").value.replace(/\D/g,""));if(o&&r(o.tel)==r($("#tel").value))location.hash="siparis-"+o.no;else toast("Bu numara ve telefonla bir sipariş bulunamadı.")}};
 
+/* ---------- marka menüsü: fareyle üzerine gelince modeller resimli açılır ---------- */
+const mega=$("#mega");let megaT,megaB="";
+const megaKapat=()=>{clearTimeout(megaT);megaB="";mega.hidden=true;$$(".bl.ac").forEach(x=>x.classList.remove("ac"))};
+const megaAc=b=>{if(megaB==b)return;megaB=b;mega.innerHTML=`<div class="wrap"><div class="mg-h"><b>${b}</b><span>${CARS[b].length} model</span></div><div class="mg-l">${CARS[b].map(m=>`<button data-gb="${b}" data-gm="${esc(m[0])}">${carPic(b,m)}<b>${esc(m[0])}</b><small>${m[1]}</small></button>`).join("")}</div></div>`;mega.hidden=false;$$(".bl").forEach(x=>x.classList.toggle("ac",x.dataset.nb==b))};
+const genis=matchMedia("(hover:hover) and (min-width:900px)");genis.addEventListener("change",()=>megaKapat());
+$("#brandNav").addEventListener("mouseover",e=>{const b=e.target.closest("[data-nb]");clearTimeout(megaT);if(b&&genis.matches)megaT=setTimeout(()=>megaAc(b.dataset.nb),megaB?60:140)});
+$(".bn").addEventListener("mouseleave",()=>{clearTimeout(megaT);megaT=setTimeout(megaKapat,220)});
+mega.addEventListener("mouseenter",()=>clearTimeout(megaT));
+document.addEventListener("keydown",e=>{if(e.key=="Escape")megaKapat()});
+mega.addEventListener("click",e=>{const b=e.target.closest("[data-gm]");if(!b)return;const {gb,gm}=b.dataset;megaKapat();
+ wallB=gb;$$(".tabs button")[0].click();setBrand(gb);setModel(gm);drawWall();$$(".mdl").forEach(x=>x.classList.toggle("on",x.dataset.mm==gm));toast(`${gb} ${gm} seçildi. Şimdi motoru seçin.`);
+ pendingFinder=true;if(home.hidden)location.hash="ana-sayfa";else render()});
+
+/* ---------- fotoğraf kaynakları ---------- */
+const lisans=l=>LISANS[l]?`<a href="https://creativecommons.org/${l=="CC0"?"publicdomain":"licenses"}/${LISANS[l]}" target="_blank" rel="noopener">${l}</a>`:l=="Public domain"?"Kamu malı":"Ad belirtme koşuluyla serbest";
+const viewFoto=()=>`<div class="wrap pg">${crumb([["Fotoğraf kaynakları"]])}<div class="ptitle"><div><h1>Fotoğraf kaynakları</h1><p>Araç fotoğrafları Wikimedia Commons'tan alındı. Arka planları silindi, küçültüldü ve okunan plakalar kapatıldı. CC BY-SA lisanslı fotoğrafların düzenlenmiş hâlleri de aynı lisansla paylaşılır.</p></div></div><ul class="fks">${Object.entries(ARACFOTO).map(([k,f])=>`<li><img src="img/arac/${f[0]}.webp" alt="" width="96" height="50" loading="lazy"><div><b>${esc(k.replace("|"," "))}</b><span>Fotoğraf: ${esc(f[2])} · <a href="${f[4]}" target="_blank" rel="noopener">${esc(f[1])}</a> · ${lisans(f[3])}</span></div></li>`).join("")}</ul></div>`;
+
 /* ---------- about + contact ---------- */
 /* adres, telefon, e-posta ve saatler yönetim ekranının Ayarlar bölümünden gelir */
 const viewAbout=()=>{const a=AYAR.oku();return `<div class="wrap pg">${crumb([["Hakkımızda"]])}<div class="about">
@@ -281,7 +298,7 @@ const viewAbout=()=>{const a=AYAR.oku();return `<div class="wrap pg">${crumb([["
   <div>${I("head")}<dt>Parça danışmanı</dt><dd>${esc(a.saat)}</dd></div></dl></section></div></div>`};
 
 /* ---------- router ---------- */
-const VIEWS={parcalar:[viewList,bindList],sepet:[viewCart,bindCart],giris:[viewAuth,drawAuth],favoriler:[viewFav,()=>{}],hakkimizda:[viewAbout,()=>{}],odeme:[viewPay,bindPay],"siparis-takibi":[viewTrack,bindTrack]};
+const VIEWS={parcalar:[viewList,bindList],sepet:[viewCart,bindCart],giris:[viewAuth,drawAuth],favoriler:[viewFav,()=>{}],hakkimizda:[viewAbout,()=>{}],odeme:[viewPay,bindPay],"siparis-takibi":[viewTrack,bindTrack],"fotograf-kaynaklari":[viewFoto,()=>{}]};
 const home=$("#home"),view=$("#view");
 let last="";
 const render=()=>{const h=location.hash.slice(1);let v=VIEWS[h],p=null;
@@ -291,7 +308,7 @@ const render=()=>{const h=location.hash.slice(1);let v=VIEWS[h],p=null;
  if(v){home.hidden=true;view.hidden=false;view.innerHTML=v[0]();v[1]();if(h!=last)scrollTo(0,0);last=h;document.title=((view.querySelector("h1")||view.querySelector("h2"))?.textContent||"")+" · Boğaziçi Motorlu Araçlar"}
  else{const was=!home.hidden;home.hidden=false;view.hidden=true;view.innerHTML="";drawHome();document.title="Boğaziçi Motorlu Araçlar";
   const el=h&&h!="ana-sayfa"&&document.getElementById(h);if(el)el.scrollIntoView();else if(last&&last!=h&&!pendingFinder)scrollTo(0,0);last=h;
-  if(pendingFinder){pendingFinder=false;setTimeout(()=>{$("#finder").scrollIntoView({behavior:"smooth",block:"center"});sB.focus({preventScroll:true})},60)}}
+  if(pendingFinder){pendingFinder=false;setTimeout(()=>{$("#finder").scrollIntoView({behavior:"smooth",block:"center"});(sM.value?sE:sB).focus({preventScroll:true})},60)}}
  $$(".tabbar button").forEach(b=>b.classList.remove("on"));({"":"tbHome","ana-sayfa":"tbHome",sepet:"tbCart",favoriler:"tbFav"}[h]&&$("#"+{"":"tbHome","ana-sayfa":"tbHome",sepet:"tbCart",favoriler:"tbFav"}[h]).classList.add("on"))};
 const route=render;let pendingFinder=false;
 window.addEventListener("hashchange",render);
@@ -302,7 +319,7 @@ window.addEventListener("storage",e=>{if(e.key==DEPO.anahtar&&location.hash!="#o
 $("#tbHome").onclick=()=>{location.hash="ana-sayfa";scrollTo({top:0,behavior:"smooth"})};
 $("#tbCar").onclick=()=>{pendingFinder=true;if(location.hash=="#ana-sayfa"||!location.hash){render()}else location.hash="ana-sayfa"};
 $("#tbFav").onclick=()=>location.hash="favoriler";$("#tbCart").onclick=()=>location.hash="sepet";
-$("#brandNav").addEventListener("click",e=>{const b=e.target.closest("[data-nb]");if(!b)return;wallB=b.dataset.nb;drawWall();if(location.hash.slice(1) in VIEWS||location.hash.startsWith("#urun-"))location.hash="araclar";else $("#araclar").scrollIntoView({behavior:"smooth"})});
+$("#brandNav").addEventListener("click",e=>{megaKapat();const b=e.target.closest("[data-nb]");if(!b)return;wallB=b.dataset.nb;drawWall();if(location.hash.slice(1) in VIEWS||location.hash.startsWith("#urun-"))location.hash="araclar";else $("#araclar").scrollIntoView({behavior:"smooth"})});
 $("#srch").onsubmit=e=>{e.preventDefault();const v=$("#q").value.trim();if(!v){$("#q").focus();return}resetF();F.q=$("#q").value=v;if(location.hash=="#parcalar")render();else location.hash="parcalar"};
 document.addEventListener("click",e=>{
  /* parça listesine giden her bağlantı temiz filtreyle başlar, sonra kendi filtresini kurar */

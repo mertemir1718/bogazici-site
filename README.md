@@ -8,7 +8,8 @@ Sunum (demo) sürümü. Ödeme ve üyelik örnektir, siparişler yalnızca o tar
 - veri.js – ürün ve araç verisi, ürün deposu
 - yonetim.html, yonetim.css, yonetim.js – firma sahibinin ürün eklediği ve siparişleri gördüğü yönetim ekranı (sunum sürümünde yalnızca o tarayıcıda saklar)
 - app.js – sayfalar (parça listesi, ürün, sepet, giriş, favoriler)
-- cars.js – araç çizimleri
+- cars.js – araç çizimleri (fotoğrafı olmayan modellerde görünür)
+- foto.js, img/arac/ – araç fotoğrafları ve kaynakları (Wikimedia Commons)
 - img/ – geçici ürün görselleri (firmadan gelecek fotoğraflarla değişecek)
 
 ## Claude Code'da devam ederken
