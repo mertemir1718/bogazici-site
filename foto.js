@@ -11,8 +11,12 @@ const ARACFOTO={
  "Opel|Corsa D":["corsa-d"],
  "Opel|Corsa E":["corsa-e"],
  "Opel|Corsa F":["corsa-f"],
+ "Opel|Insignia":["insignia"],
+ "Opel|Insignia B":["insignia-b"],
+ "Opel|Mokka B":["mokka-b"],
+ "Opel|Combo C":["combo-c"],
+ "Opel|Combo E":["combo-e"],
  /* Wikimedia Commons */
- "Opel|Insignia":["insignia","Opel Insignia 20090717 front","M 93","Attribution","https://commons.wikimedia.org/wiki/File:Opel_Insignia_20090717_front.jpg"],
  "Opel|Vectra C":["vectra-c","Opel Vectra C front 20080331","Rudolf Stricker","CC BY-SA 3.0","https://commons.wikimedia.org/wiki/File:Opel_Vectra_C_front_20080331.jpg"],
  "Opel|Meriva":["meriva","Opel Meriva B front 20100612","M 93","Attribution","https://commons.wikimedia.org/wiki/File:Opel_Meriva_B_front_20100612.jpg"],
  "Opel|Zafira":["zafira","Opel Zafira B Facelift front 20090923","M 93","Attribution","https://commons.wikimedia.org/wiki/File:Opel_Zafira_B_Facelift_front_20090923.jpg"],
