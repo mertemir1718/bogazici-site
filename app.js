@@ -288,7 +288,7 @@ const bindDealer=()=>{$("#bf").onsubmit=e=>{e.preventDefault();if(!validate($("#
 const ADRES="";
 const viewAbout=()=>`<div class="wrap pg">${crumb([["Hakkımızda"]])}<div class="about">
  <div class="ab-t"><h1>Hakkımızda</h1>
-  <p class="ab-l">Boğaziçi Yedek Parça, sekiz marka için orijinal ve muadil yedek parça satar. İstanbul'dan Türkiye'nin her yerine kargo gönderir.</p>
+  <p class="ab-l">Boğaziçi Motorlu Araçlar, sekiz marka için orijinal ve muadil yedek parça satar. İstanbul'dan Türkiye'nin her yerine kargo gönderir.</p>
   <p>${BR.slice(0,-1).join(", ")} ve ${BR[BR.length-1]} araçların parçalarını burada bulursun. Aracını seçtiğinde yalnızca ona uyan parçalar listelenir. Elinde OEM numarası varsa doğrudan onunla da arayabilirsin.</p>
   <p>Hangi parçanın uyduğundan emin değilsen parça danışmanını ara. Servis ya da parçacıysan toptan fiyat için bayi başvurusu yapabilirsin.</p>
   <div class="ab-b"><a class="btn big" href="#parcalar">Parçalara göz at</a><a class="ghost" href="#bayi-basvuru">Bayi başvurusu</a></div></div>
@@ -305,8 +305,8 @@ let last="";
 const render=()=>{const h=location.hash.slice(1);let v=VIEWS[h],p=null;
  if(!v&&h.startsWith("urun-")){p=byId(h.slice(5));if(p)v=[()=>viewProduct(p),()=>bindProduct(p)]}
  $("#ov").classList.remove("on");
- if(v){home.hidden=true;view.hidden=false;view.innerHTML=v[0]();v[1]();if(h!=last)scrollTo(0,0);last=h;document.title=(view.querySelector("h1")?.textContent||"")+" · Boğaziçi Yedek Parça"}
- else{const was=!home.hidden;home.hidden=false;view.hidden=true;view.innerHTML="";drawHome();document.title="Boğaziçi Yedek Parça";
+ if(v){home.hidden=true;view.hidden=false;view.innerHTML=v[0]();v[1]();if(h!=last)scrollTo(0,0);last=h;document.title=(view.querySelector("h1")?.textContent||"")+" · Boğaziçi Motorlu Araçlar"}
+ else{const was=!home.hidden;home.hidden=false;view.hidden=true;view.innerHTML="";drawHome();document.title="Boğaziçi Motorlu Araçlar";
   const el=h&&h!="ana-sayfa"&&document.getElementById(h);if(el)el.scrollIntoView();else if(last&&last!=h&&!pendingFinder)scrollTo(0,0);last=h;
   if(pendingFinder){pendingFinder=false;setTimeout(()=>{$("#finder").scrollIntoView({behavior:"smooth",block:"center"});sB.focus({preventScroll:true})},60)}}
  $$(".tabbar button").forEach(b=>b.classList.remove("on"));({"":"tbHome","ana-sayfa":"tbHome",sepet:"tbCart",favoriler:"tbFav"}[h]&&$("#"+{"":"tbHome","ana-sayfa":"tbHome",sepet:"tbCart",favoriler:"tbFav"}[h]).classList.add("on"))};

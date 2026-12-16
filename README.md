@@ -1,4 +1,4 @@
-# Boğaziçi Yedek Parça – demo sitesi
+# Boğaziçi Motorlu Araçlar – demo sitesi
 
 Sunum (demo) sürümü. Ödeme, üyelik ve formlar çalışmaz; ürünler ve uyumluluk eşleşmeleri örnektir.
 
