@@ -243,6 +243,10 @@ footer a:hover{color:#fff;text-decoration:underline;text-underline-offset:3px}
 .pd{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:start}
 .gal{background:var(--paper);border-radius:var(--r2);aspect-ratio:1/.8;display:grid;place-items:center;position:relative}
 .gal img{width:62%;height:62%;object-fit:contain;mix-blend-mode:multiply}
+.galk{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.galk button{width:58px;height:58px;padding:4px;border:1px solid var(--rule);border-radius:var(--r1);background:#fff;cursor:pointer}
+.galk button.on{border:2px solid var(--tag);padding:3px}
+.gal .galk img{width:100%;height:100%;object-fit:contain;mix-blend-mode:normal}
 .buy .mk{font-size:14px;font-weight:600;color:var(--ink2)}
 .buy h1{font-size:clamp(28px,3vw,42px);font-weight:800;margin:4px 0 12px}
 .meta{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-bottom:16px;font-size:14px}

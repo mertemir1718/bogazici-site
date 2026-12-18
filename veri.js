@@ -56,7 +56,7 @@ const ETIKET=[["Yeni","n"],["Çok satan",""],["Popüler","p2"],["İndirimli","d"
 const DEPO={anahtar:"bma-urunler",
  /* kayıttan gelen ürünü beklenen biçime sokar */
  duzelt(x){if(!x||!/^[a-z0-9]+$/i.test(x.id)||!x.n)return null;const s=v=>String(v??""),l=v=>Array.isArray(v)?v:[];
-  return {id:x.id,n:s(x.n),c:CATS.includes(x.c)?x.c:CATS[0],mk:s(x.mk),t:x.t=="Orijinal"?"Orijinal":"Muadil",oem:s(x.oem),eq:l(x.eq).map(s),p:Math.max(0,+x.p||0),o:+x.o>+x.p?+x.o:undefined,s:Math.max(0,Math.floor(+x.s||0)),img:/^[a-z0-9-]+$/i.test(x.img)?x.img:"",foto:/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(x.foto)?x.foto:"",all:!!x.all,fit:l(x.fit).filter(m=>brandOf(m)),en:l(x.en).length?x.en.map(s):undefined,b:ETIKET.find(e=>x.b&&e[0]==x.b[0]),sp:l(x.sp).map(r=>[s(r&&r[0]),s(r&&r[1])]),sub:l(x.sub).map(s),v:!!x.v}},
+  return {id:x.id,n:s(x.n),c:CATS.includes(x.c)?x.c:CATS[0],mk:s(x.mk),t:x.t=="Orijinal"?"Orijinal":"Muadil",oem:s(x.oem),eq:l(x.eq).map(s),p:Math.max(0,+x.p||0),o:+x.o>+x.p?+x.o:undefined,s:Math.max(0,Math.floor(+x.s||0)),img:/^[a-z0-9-]+$/i.test(x.img)?x.img:"",foto:/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(x.foto)?x.foto:"",fotolar:l(x.fotolar).filter(f=>/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(f)).slice(0,4),all:!!x.all,fit:l(x.fit).filter(m=>brandOf(m)),en:l(x.en).length?x.en.map(s):undefined,b:ETIKET.find(e=>x.b&&e[0]==x.b[0]),sp:l(x.sp).map(r=>[s(r&&r[0]),s(r&&r[1])]),sub:l(x.sub).map(s),v:!!x.v}},
  oku(){try{const v=JSON.parse(localStorage.getItem(this.anahtar));if(Array.isArray(v))return v.map(x=>this.duzelt(x)).filter(Boolean)}catch(e){}return ORNEK.map(x=>this.duzelt(x))},
  yaz(liste){localStorage.setItem(this.anahtar,JSON.stringify(liste))},
  sifirla(){localStorage.removeItem(this.anahtar)}};
@@ -66,8 +66,15 @@ const byId=id=>P.find(p=>p.id==id);
 const imgOf=p=>p.foto||`img/${p.img||CATIMG[p.c]||"c-motor"}.webp`;
 
 /* ---------- sipariş deposu (sunum sürümü: yalnızca bu tarayıcıda) ---------- */
-/* FİRMADAN GELECEK: havale bilgileri. Yazılınca sipariş sayfasında kendiliğinden görünür. */
-const HAVALE={ad:"",banka:"",iban:""};
+/* ---------- firma ayarları: yönetim ekranındaki Ayarlar'dan değişir (sunum sürümü: yalnızca bu tarayıcıda) ---------- */
+const AYAR={anahtar:"bma-ayarlar",
+ ilk:{tel:"0850 333 06 06",mail:"destek@bogaziciyedekparca.com",adres:"",saat:"Hafta içi 09–18",banka:"",hesapAd:"",iban:"",kargo:89.9,ucretsiz:1500,ses:true},
+ oku(){let v={};try{v=JSON.parse(localStorage.getItem(this.anahtar))||{}}catch(e){}const i=this.ilk,s=x=>typeof x=="string"?x.trim():"",n=(x,d)=>typeof x=="number"&&isFinite(x)&&x>=0?x:d;
+  return {tel:s(v.tel)||i.tel,mail:s(v.mail)||i.mail,adres:s(v.adres),saat:s(v.saat)||i.saat,banka:s(v.banka),hesapAd:s(v.hesapAd),iban:s(v.iban),kargo:n(v.kargo,i.kargo),ucretsiz:n(v.ucretsiz,i.ucretsiz),ses:v.ses!==false}},
+ yaz(a){localStorage.setItem(this.anahtar,JSON.stringify(a))},
+ sifirla(){localStorage.removeItem(this.anahtar)}};
+/* havale bilgileri Ayarlar'dan gelir; yazılınca müşterinin sipariş sayfasında kendiliğinden görünür */
+const HAVALE={get ad(){return AYAR.oku().hesapAd},get banka(){return AYAR.oku().banka},get iban(){return AYAR.oku().iban}};
 const DURUM={yeni:"Yeni",hazir:"Hazırlanıyor",kargo:"Kargoda",teslim:"Teslim edildi",iptal:"İptal edildi"};
 const ILLER="Adana,Adıyaman,Afyonkarahisar,Ağrı,Aksaray,Amasya,Ankara,Antalya,Ardahan,Artvin,Aydın,Balıkesir,Bartın,Batman,Bayburt,Bilecik,Bingöl,Bitlis,Bolu,Burdur,Bursa,Çanakkale,Çankırı,Çorum,Denizli,Diyarbakır,Düzce,Edirne,Elazığ,Erzincan,Erzurum,Eskişehir,Gaziantep,Giresun,Gümüşhane,Hakkari,Hatay,Iğdır,Isparta,İstanbul,İzmir,Kahramanmaraş,Karabük,Karaman,Kars,Kastamonu,Kayseri,Kırıkkale,Kırklareli,Kırşehir,Kilis,Kocaeli,Konya,Kütahya,Malatya,Manisa,Mardin,Mersin,Muğla,Muş,Nevşehir,Niğde,Ordu,Osmaniye,Rize,Sakarya,Samsun,Siirt,Sinop,Sivas,Şanlıurfa,Şırnak,Tekirdağ,Tokat,Trabzon,Tunceli,Uşak,Van,Yalova,Yozgat,Zonguldak".split(",");
 const SIPARIS={anahtar:"bma-siparisler",
@@ -76,8 +83,11 @@ const SIPARIS={anahtar:"bma-siparisler",
  bul(no){return this.oku().find(o=>o.no==no)},
  /* stoğu yeniden okur; yetmeyen ürün varsa sipariş açılmaz */
  ekle(o){const urun=DEPO.oku(),eksik=o.ur.find(u=>{const p=urun.find(x=>x.id==u.id);return !p||p.s<u.q});if(eksik)return {eksik};
-  const l=this.oku(),no="BM-"+(Math.max(1000,...l.map(x=>+x.no.slice(3)))+1),s={...o,no,t:o.t||Date.now(),d:"yeni",takip:"",firma:""};
+  const l=this.oku(),no="BM-"+(Math.max(1000,...l.map(x=>+x.no.slice(3)))+1),t=o.t||Date.now(),s={...o,no,t,d:"yeni",takip:"",firma:"",gecmis:[{t,m:"Sipariş alındı"}]};
   this.yaz([s,...l]);P=urun.map(p=>{const u=o.ur.find(x=>x.id==p.id);return u?{...p,s:p.s-u.q}:p});DEPO.yaz(P);return s},
  degis(no,y){this.yaz(this.oku().map(o=>o.no==no?{...o,...y}:o))},
+ /* geçmişe bir satır ekler: {m: ne oldu, k: kim yaptı, not: firmanın notu mu} */
+ olay(no,kayit,y={}){this.yaz(this.oku().map(o=>o.no==no?{...o,...y,gecmis:[...this.gecmis(o),{t:Date.now(),...kayit}]}:o))},
+ gecmis(o){return Array.isArray(o.gecmis)?o.gecmis.filter(g=>g&&g.m):[{t:o.t,m:"Sipariş alındı"}]},
  iptal(no){const o=this.bul(no);if(!o||o.d=="iptal")return;this.degis(no,{d:"iptal"});P=DEPO.oku().map(p=>{const u=o.ur.find(x=>x.id==p.id);return u?{...p,s:p.s+u.q}:p});DEPO.yaz(P)}};
 const tarih=t=>new Date(t).toLocaleString("tr-TR",{day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"});

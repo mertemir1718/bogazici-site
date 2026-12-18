@@ -130,7 +130,7 @@ const viewProduct=p=>{const st=stockTxt(p.s),f=fits(p);qty=1;ptab="fit";
   :f?`<div class="fitbox y">${I("check")}<span><b>${esc(car.brand+" "+car.model)} aracınıza uygun</b>${esc(car.eng)} · ${yearsOf(car.brand,car.model)}</span></div>`
   :`<div class="fitbox n">${I("alert")}<span><b>${esc(car.brand+" "+car.model+" "+car.eng)} aracınıza uygun değil</b>Uyumlu araçlar listesine bakın ya da benzer parçalara geçin.</span><a href="#parcalar" data-cat="${esc(p.c)}">Uyanları göster</a></div>`;
  return `<div class="wrap pg">${crumb([["Yedek parçalar","#parcalar"],[p.c,"#parcalar",p.c],[p.n]]).replace(`href="#parcalar">${esc(p.c)}`,`href="#parcalar" data-cat="${esc(p.c)}">${esc(p.c)}`)}
- <div class="pd"><div class="gal">${p.b?`<span class="bdg ${p.b[1]}">${p.b[0]}</span>`:""}<img src="${imgOf(p)}" alt="${esc(p.n)}"></div>
+ <div class="pd"><div class="gal">${p.b?`<span class="bdg ${p.b[1]}">${p.b[0]}</span>`:""}<img id="galI" src="${imgOf(p)}" alt="${esc(p.n)}">${(p.fotolar||[]).length?`<div class="galk" role="group" aria-label="Ürün fotoğrafları">${[imgOf(p),...p.fotolar].map((f,i)=>`<button type="button" class="${i?"":"on"}" aria-pressed="${!i}" data-gi="${i}" aria-label="${i+1}. fotoğraf"><img src="${f}" alt=""></button>`).join("")}</div>`:""}</div>
   <div class="buy"><span class="mk">${esc(p.mk.toLocaleUpperCase("en"))}</span><h1>${esc(p.n)}</h1>
    <div class="meta"><span class="oem">OEM ${esc(p.oem)}</span><span class="typ ${p.t=="Muadil"?"m":""}">${p.t}</span><span class="st2 ${st[0]}">${st[1]}</span></div>
    ${fitBox}
@@ -149,13 +149,20 @@ const drawDP=p=>{let h;
  else h=`<div class="scroll"><table class="tbl"><tbody><tr><td>Üretici</td><td>${esc(p.mk)}</td></tr><tr><td>Parça tipi</td><td>${p.t}</td></tr><tr><td>Kategori</td><td>${esc(p.c)}</td></tr>${p.sp.map(s=>`<tr><td>${esc(s[0])}</td><td>${esc(s[1])}</td></tr>`).join("")}</tbody></table></div>`;
  $("#dp").innerHTML=h};
 const bindProduct=p=>{drawDP(p);
+ const gk=$(".galk");if(gk)gk.onclick=e=>{const b=e.target.closest("[data-gi]");if(!b)return;$("#galI").src=b.querySelector("img").src;gk.querySelectorAll("button").forEach(x=>{x.classList.toggle("on",x==b);x.setAttribute("aria-pressed",x==b)})};
  $(".dtabs").onclick=e=>{const b=e.target.closest("[data-pt]");if(!b)return;ptab=b.dataset.pt;$$(".dtabs button").forEach(x=>{x.classList.toggle("on",x==b);x.setAttribute("aria-selected",x==b);x.tabIndex=x==b?0:-1});$("#dp").setAttribute("aria-labelledby",b.id);drawDP(p)};
  const max=Math.max(1,Math.min(p.s,99)),q=$("#qv");const setQ=v=>{qty=Math.max(1,Math.min(max,v||1));q.value=qty;$("#qm").disabled=qty<=1;$("#qp").disabled=qty>=max};
  $("#qm").onclick=()=>setQ(qty-1);$("#qp").onclick=()=>setQ(qty+1);q.onchange=()=>setQ(parseInt(q.value,10));
  $("#buy").onclick=()=>{if(p.s==0||!addCart(p.id,qty))return;const b=$("#buy");b.classList.add("done");b.innerHTML=I("check")+"Sepete eklendi";setTimeout(()=>{b.classList.remove("done");b.innerHTML=I("cart")+"Sepete ekle"},1500)}};
 
 /* ---------- cart ---------- */
-const SHIP=89.9,FREE=1500;
+/* kargo ücreti ve iletişim bilgileri yönetim ekranının Ayarlar bölümünden gelir */
+let SHIP,FREE;
+const telLink=t=>{const d=t.replace(/\D/g,"");return "tel:+"+(d.startsWith("90")&&d.length==12?d:"90"+d.replace(/^0/,""))};
+const iletisim=()=>{const a=AYAR.oku();SHIP=a.kargo;FREE=a.ucretsiz;
+ $$('[data-ayar="tel"]').forEach(x=>{x.textContent=a.tel;x.href=telLink(a.tel)});$$('[data-ayar="mail"]').forEach(x=>{x.textContent=a.mail;x.href="mailto:"+a.mail});
+ $$('[data-ayar="saat"]').forEach(x=>x.textContent=a.saat.charAt(0).toLocaleLowerCase("tr")+a.saat.slice(1));$$('[data-ayar="yer"]').forEach(x=>x.textContent=a.adres||"İstanbul, Türkiye")};
+iletisim();addEventListener("storage",e=>{if(e.key==AYAR.anahtar)iletisim()});
 const coupon={code:""};
 const hesap=()=>{const n=cart.reduce((a,x)=>a+x.q,0),sub=cart.reduce((a,x)=>a+byId(x.id).p*x.q,0),save=cart.reduce((a,x)=>{const p=byId(x.id);return a+(p.o?(p.o-p.p)*x.q:0)},0);
  const disc=coupon.code=="BOGAZICI10"?Math.round(sub*.1*100)/100:0,ship=sub-disc>=FREE?0:SHIP,tot=sub-disc+ship,left=Math.max(0,FREE-(sub-disc));
@@ -260,19 +267,18 @@ const viewTrack=()=>`<div class="wrap pg">${crumb([["Sipariş takibi"]])}<div cl
 const bindTrack=()=>{$("#tf").onsubmit=e=>{e.preventDefault();if(!validate($("#tf")))return;const r=x=>x.replace(/\D/g,"").replace(/^0/,""),o=SIPARIS.bul("BM-"+$("#sno").value.replace(/\D/g,""));if(o&&r(o.tel)==r($("#tel").value))location.hash="siparis-"+o.no;else toast("Bu numara ve telefonla bir sipariş bulunamadı.")}};
 
 /* ---------- about + contact ---------- */
-/* FİRMADAN GELECEK: açık adres. Gelince ADRES içine yazılır, sayfada kendiliğinden görünür. */
-const ADRES="";
-const viewAbout=()=>`<div class="wrap pg">${crumb([["Hakkımızda"]])}<div class="about">
+/* adres, telefon, e-posta ve saatler yönetim ekranının Ayarlar bölümünden gelir */
+const viewAbout=()=>{const a=AYAR.oku();return `<div class="wrap pg">${crumb([["Hakkımızda"]])}<div class="about">
  <div class="ab-t"><h1>Hakkımızda</h1>
   <p class="ab-l">Boğaziçi Motorlu Araçlar, sekiz marka için orijinal ve muadil yedek parça satar. İstanbul'dan Türkiye'nin her yerine kargo gönderir.</p>
   <p>${BR.slice(0,-1).join(", ")} ve ${BR[BR.length-1]} araçların parçalarını burada bulursun. Aracını seçtiğinde yalnızca ona uyan parçalar listelenir. Elinde OEM numarası varsa doğrudan onunla da arayabilirsin.</p>
   <p>Hangi parçanın uyduğundan emin değilsen parça danışmanını ara.</p>
   <div class="ab-b"><a class="btn big" href="#parcalar">Parçalara göz at</a></div></div>
  <section class="ab-c" aria-labelledby="ab-h"><h2 id="ab-h">İletişim</h2><dl>
-  <div>${I("pin")}<dt>Adres</dt><dd>${ADRES?esc(ADRES):'İstanbul, Türkiye<small>Açık adres yakında eklenecek.</small>'}</dd></div>
-  <div>${I("phone")}<dt>Telefon</dt><dd><a href="tel:+908503330606">0850 333 06 06</a></dd></div>
-  <div>${I("mail")}<dt>E-posta</dt><dd><a href="mailto:destek@bogaziciyedekparca.com">destek@bogaziciyedekparca.com</a></dd></div>
-  <div>${I("head")}<dt>Parça danışmanı</dt><dd>Hafta içi 09–18</dd></div></dl></section></div></div>`;
+  <div>${I("pin")}<dt>Adres</dt><dd>${a.adres?esc(a.adres):'İstanbul, Türkiye<small>Açık adres yakında eklenecek.</small>'}</dd></div>
+  <div>${I("phone")}<dt>Telefon</dt><dd><a href="${telLink(a.tel)}">${esc(a.tel)}</a></dd></div>
+  <div>${I("mail")}<dt>E-posta</dt><dd><a href="mailto:${esc(a.mail)}">${esc(a.mail)}</a></dd></div>
+  <div>${I("head")}<dt>Parça danışmanı</dt><dd>${esc(a.saat)}</dd></div></dl></section></div></div>`};
 
 /* ---------- router ---------- */
 const VIEWS={parcalar:[viewList,bindList],sepet:[viewCart,bindCart],giris:[viewAuth,drawAuth],favoriler:[viewFav,()=>{}],hakkimizda:[viewAbout,()=>{}],odeme:[viewPay,bindPay],"siparis-takibi":[viewTrack,bindTrack]};
