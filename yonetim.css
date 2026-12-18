@@ -116,3 +116,14 @@ dialog .kirm{background:var(--red)}
 @media(max-width:760px){.yh .wrap{flex-wrap:wrap;gap:0 10px;padding-top:10px}.ynav{order:3;width:100%;margin:0}.ynav a{min-height:50px;flex:1;justify-content:center}
  .sr{grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;padding:14px}.s4{text-align:right}.s3{display:block;grid-column:1/-1;grid-row:2}.s1{grid-row:1}.dr{justify-self:end;align-self:start}.sr .dr{grid-row:1;grid-column:2}
  .su li{grid-template-columns:52px minmax(0,1fr) auto;gap:6px 12px}.su .fo{width:52px;grid-row:1/3}.su strong{grid-column:3}.su li>span{grid-column:3;grid-row:1;text-align:right}.su li>div:nth-child(2){grid-row:1/3}}
+
+/* giriş */
+.yis{margin-left:auto;display:flex;gap:8px}.yh .yis .ghost{margin-left:0}
+.kilit .ynav,.kilit .yis,.kilit #y{display:none}
+body:not(.kilit) .giris{display:none}
+.giris{display:grid;place-items:center;padding:48px 16px 80px}
+.giris form{width:100%;max-width:400px;background:var(--sheet);border:1px solid var(--rule);border-radius:var(--r2);padding:28px clamp(18px,4vw,30px) 26px}
+.giris h1{font-size:26px;font-weight:800}
+.giris form>p:not(.hata){margin:6px 0 20px;color:var(--ink2)}
+.giris .btn{width:100%;margin-top:4px}
+@media(max-width:560px){.yis .ghost{padding:0 12px}}

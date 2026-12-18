@@ -129,7 +129,19 @@ const ciz=()=>{const h=location.hash.slice(1);kirliMi=()=>false;if(h=="yeni")for
 document.addEventListener("click",e=>{const a=e.target.closest('a[href^="#"]');if(a&&kirliMi()){e.preventDefault();sor("Kaydetmeden çıkılsın mı?","Bu formda yazdıkların kaybolur.","Çık",()=>{kirliMi=()=>false;location.hash=a.getAttribute("href")})}});
 addEventListener("beforeunload",e=>{if(kirliMi())e.preventDefault()});
 /* başka sekmede sipariş gelince ya da stok değişince ekran tazelenir; açık form bozulmaz */
-addEventListener("storage",e=>{if(e.key!=DEPO.anahtar&&e.key!=SIPARIS.anahtar)return;P=DEPO.oku();rozet();const h=location.hash.slice(1),f=document.activeElement;if(h=="yeni"||h.startsWith("duzenle")||$("#dlg").open||(f&&f.matches("#y input")))return;if(h=="liste")satirlar();else if(!h.startsWith("siparis-"))siparisler()});
-addEventListener("hashchange",()=>{if(location.hash!=son)ciz()});
-ciz();
+addEventListener("storage",e=>{if(!acik())return;if(e.key!=DEPO.anahtar&&e.key!=SIPARIS.anahtar)return;P=DEPO.oku();rozet();const h=location.hash.slice(1),f=document.activeElement;if(h=="yeni"||h.startsWith("duzenle")||$("#dlg").open||(f&&f.matches("#y input")))return;if(h=="liste")satirlar();else if(!h.startsWith("siparis-"))siparisler()});
+addEventListener("hashchange",()=>{if(acik()&&location.hash!=son)ciz()});
+
+/* ---------- giriş ----------
+   Sunum sürümü: kullanıcı adı ve şifre bu dosyada yazılı, gerçek koruma sağlamaz.
+   Gerçek sistemde giriş veritabanı tarafında yapılacak. */
+const GIRIS={kullanici:"1",sifre:"1"},OTURUM="bma-yonetim-giris";
+const acik=()=>sessionStorage.getItem(OTURUM)=="1";
+const kilitle=k=>{document.body.classList.toggle("kilit",k);if(k){$("#gF").reset();$("#gHata").hidden=true;$("#gK").focus()}else ciz()};
+$("#gF").addEventListener("submit",e=>{e.preventDefault();const k=$("#gK").value.trim(),s=$("#gS").value,h=$("#gHata");
+ if(!k||!s){h.textContent="Kullanıcı adını ve şifreni yaz.";h.hidden=false;(k?$("#gS"):$("#gK")).focus();return}
+ if(k!=GIRIS.kullanici||s!=GIRIS.sifre){h.textContent="Kullanıcı adı ya da şifre yanlış.";h.hidden=false;$("#gS").value="";$("#gS").focus();return}
+ sessionStorage.setItem(OTURUM,"1");kilitle(false)});
+$("#cikis").addEventListener("click",()=>{const c=()=>{sessionStorage.removeItem(OTURUM);kirliMi=()=>false;kilitle(true)};kirliMi()?sor("Çıkış yapılsın mı?","Bu formda yazdıkların kaybolur.","Çıkış yap",c):c()});
+kilitle(!acik());
 }
